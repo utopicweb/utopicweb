@@ -27,7 +27,7 @@ export function FeaturesSection({ copy }: { copy: Dictionary["features"] }) {
   return (
     <section className="features-section" aria-labelledby="features-title">
       <div className="wrap">
-        <h2 id="features-title" className="eyebrow">{copy.label}</h2>
+        <h2 id="features-title" className="eyebrow" data-text-reveal="copy">{copy.label}</h2>
         <div
           className="features-stage"
           onPointerMove={handlePointerMove}
@@ -51,8 +51,8 @@ export function FeaturesSection({ copy }: { copy: Dictionary["features"] }) {
               animate={{ opacity: 1 }}
               transition={{ duration: reduced ? 0 : 0.3 }}
             >
-              <h3>{active.title}</h3>
-              <p>{active.description}</p>
+              <h3 data-text-reveal="title">{active.title}</h3>
+              <p data-text-reveal="copy" data-text-delay="60">{active.description}</p>
             </motion.div>
           </div>
           <div className="features-controls" role="group" aria-label={copy.select}>

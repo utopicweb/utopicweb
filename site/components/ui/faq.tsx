@@ -55,13 +55,13 @@ function Faq({
       data-slot="faq-item"
     >
       <AccordionTrigger data-slot="faq-question" className="faq-question">
-        {item.question}
+        <span data-text-reveal="question" data-text-observer="question" data-text-delay="120">{item.question}</span>
       </AccordionTrigger>
       <AccordionContent
         data-slot="faq-answer"
         className="faq-answer"
       >
-        {item.answer}
+        <div data-text-reveal="copy">{item.answer}</div>
       </AccordionContent>
     </AccordionItem>
   ));
@@ -75,6 +75,7 @@ function Faq({
   return (
     <section
       data-slot="faq"
+      data-text-trigger="faq"
       data-layout={layout}
       className={cn("faq-section", className)}
       {...props}
@@ -94,6 +95,7 @@ function Faq({
             {eyebrow != null ? (
               <p
                 data-slot="faq-eyebrow"
+                data-text-reveal="wipe"
                 className="eyebrow"
               >
                 {eyebrow}
@@ -102,6 +104,7 @@ function Faq({
             {title != null ? (
               <h2
                 data-slot="faq-title"
+                data-text-reveal="wipe"
                 className={cn(
                   "section-title",
                   eyebrow != null && "mt-2",
@@ -113,6 +116,7 @@ function Faq({
             {description != null ? (
               <p
                 data-slot="faq-description"
+                data-text-reveal="wipe"
                 className="text-muted-foreground mt-4 text-lg text-pretty"
               >
                 {description}

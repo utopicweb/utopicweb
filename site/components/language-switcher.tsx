@@ -32,7 +32,7 @@ function Flag({ language }: { language: Language }) {
   );
 }
 
-export function LanguageSwitcher({ language, label }: { language: Language; label: string }) {
+export function LanguagePreference({ language }: { language: Language }) {
   useEffect(() => {
     if (language !== "pt-BR") return;
     try {
@@ -44,6 +44,10 @@ export function LanguageSwitcher({ language, label }: { language: Language; labe
     }
   }, [language]);
 
+  return null;
+}
+
+export function LanguageSwitcher({ language, label }: { language: Language; label: string }) {
   return (
     <nav className="language-switcher" aria-label={label}>
       {options.map((option) => (

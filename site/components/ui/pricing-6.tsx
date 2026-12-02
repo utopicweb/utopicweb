@@ -13,15 +13,15 @@ type Plan6 = PricingCopy["plans"][ServiceId] & {
   featured?: boolean;
 };
 
-function PlanCard({ plan, quote, quoteFor }: { plan: Plan6; quote: string; quoteFor: string }) {
+function PlanCard({ plan, quote, quoteFor, delay }: { plan: Plan6; quote: string; quoteFor: string; delay: number }) {
   const Icon = plan.icon;
   return (
     <article id={plan.id} className="plan-card" data-featured={plan.featured}>
       <div className="plan-body">
         <Icon size={25} strokeWidth={1.6} aria-hidden="true" />
         <div>
-          <h3>{plan.name}</h3>
-          <p>{plan.description}</p>
+          <h3 data-text-reveal="service" data-text-observer="service" data-text-delay={delay}>{plan.name}</h3>
+          <p data-text-reveal="service" data-text-observer="service" data-text-delay={delay}>{plan.description}</p>
         </div>
         <div className="plan-price">
           {plan.priceNote && <small>{plan.priceNote}</small>}
@@ -55,17 +55,17 @@ export default function Pricing6({ copy, quote }: { copy: PricingCopy; quote: st
   return (
     <section id="servicos" className="pricing-section section-pad" aria-labelledby="pricing-title">
       <div className="wrap">
-        <div className="section-heading pricing-heading">
+        <div className="section-heading pricing-heading" data-text-trigger="words">
           <div>
-            <p className="eyebrow">{copy.label}</p>
-            <h2 id="pricing-title" className="section-title">{copy.title} <em>{copy.emphasis}</em></h2>
+            <p className="eyebrow" data-text-reveal="copy">{copy.label}</p>
+            <h2 id="pricing-title" className="section-title" data-text-reveal="words" data-text-anchor>{copy.title}<br /> <em>{copy.emphasis}</em></h2>
           </div>
-          <p>{copy.description}</p>
+          <p data-text-reveal="words" data-text-stagger="32" data-text-delay="180">{copy.description}</p>
         </div>
         <div className="plan-grid">
-          {plans.map((plan) => <PlanCard key={plan.id} plan={plan} quote={quote} quoteFor={copy.quoteFor} />)}
+          {plans.map((plan, index) => <PlanCard key={plan.id} plan={plan} quote={quote} quoteFor={copy.quoteFor} delay={[0, 80, 150][index]} />)}
         </div>
-        <p className="payment-note">{copy.payment}</p>
+        <p className="payment-note" data-text-reveal="copy">{copy.payment}</p>
       </div>
     </section>
   );

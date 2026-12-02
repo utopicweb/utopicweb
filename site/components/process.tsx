@@ -7,18 +7,29 @@ import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { formatText } from "@/lib/language";
 
+const stepImages = [
+  { src: "/processo/metodologia.png", width: 1672, height: 941 },
+  { src: "/processo/identidadevisual.png", width: 1671, height: 941 },
+  { src: "/processo/sitemap.png", width: 1672, height: 941 },
+  { src: "/processo/wireframe.png", width: 1672, height: 941 },
+  { src: "/processo/organizacao.png", width: 1670, height: 942 },
+  { src: "/processo/desenvolvimento.png", width: 1670, height: 941 },
+  { src: "/processo/seo.png", width: 1671, height: 941 },
+];
+
 export function Process({ copy }: { copy: Dictionary["process"] }) {
-  const steps: (Dictionary["process"]["steps"][number] & { photo?: { src: string; alt: string } })[] = copy.steps;
+  const { steps } = copy;
   const [selectedIndex, setSelectedIndex] = useState(0);
   const step = steps[selectedIndex];
+  const image = stepImages[selectedIndex];
   const transition = { duration: useReducedMotion() ? 0 : 0.4 };
 
   return (
     <section id="processo" className="process section-pad" aria-labelledby="process-title">
       <div className="wrap process-grid">
         <div className="process-intro">
-          <p className="eyebrow">{copy.label}</p>
-          <h2 id="process-title" className="section-title">{copy.title} <em>{copy.emphasis}</em></h2>
+          <p className="eyebrow" data-text-reveal="copy">{copy.label}</p>
+          <h2 id="process-title" className="section-title" data-text-reveal="title">{copy.title}<br /> <em>{copy.emphasis}</em></h2>
           <div id="process-panel" aria-live="polite" aria-atomic="true">
             <AnimatePresence initial={false}>
               <motion.div
@@ -27,9 +38,9 @@ export function Process({ copy }: { copy: Dictionary["process"] }) {
                 animate={{ opacity: 1 }}
                 transition={transition}
               >
-                {step.photo ? (
+                {image ? (
                   <div className="process-media">
-                    <Image src={step.photo.src} alt={step.photo.alt} fill sizes="(max-width: 759px) 90vw, 45vw" />
+                    <Image src={image.src} alt={step.name} width={image.width} height={image.height} unoptimized />
                   </div>
                 ) : (
                   <div className="process-media process-placeholder">
@@ -37,8 +48,8 @@ export function Process({ copy }: { copy: Dictionary["process"] }) {
                   </div>
                 )}
                 <div className="process-detail">
-                  <h3>{step.name} — {step.detailTitle}</h3>
-                  <p>{step.detail}</p>
+                  <h3 data-text-reveal="copy">{step.name} — {step.detailTitle}</h3>
+                  <p data-text-reveal="copy" data-text-delay="60">{step.detail}</p>
                 </div>
               </motion.div>
             </AnimatePresence>
@@ -62,7 +73,7 @@ export function Process({ copy }: { copy: Dictionary["process"] }) {
                 >
                   <span className="process-step-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                   <span>
-                    <span className="process-step-title">{name}</span>
+                    <span className="process-step-title" data-text-reveal="copy">{name}</span>
                     <motion.span
                       id={descriptionId}
                       className="process-step-description"

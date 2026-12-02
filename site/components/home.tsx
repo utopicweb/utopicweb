@@ -1,17 +1,23 @@
 import Image from "next/image";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { AnimatedSmoke } from "@/components/animated-smoke";
 import { Benefits } from "@/components/benefits";
+import { CinematicIntro } from "@/components/cinematic-intro";
 import { ContactAction } from "@/components/contact-action";
+import { ContactBackground } from "@/components/contact-background";
 import { Globe } from "@/components/globe";
 import { HeroProfile } from "@/components/hero-profile";
-import { LanguageSwitcher } from "@/components/language-switcher";
+import { LanguagePreference, LanguageSwitcher } from "@/components/language-switcher";
 import { Portfolio } from "@/components/portfolio";
 import { Process } from "@/components/process";
+import { TextReveals } from "@/components/text-reveals";
 import { ActionLink } from "@/components/ui/action-link";
 import { AnimatedNavFramer } from "@/components/ui/animated-nav-framer";
 import BeamWordmarkFooter, { type FooterSocial } from "@/components/ui/beam-wordmark-footer";
 import Faq from "@/components/ui/faq";
 import { FeaturesSection } from "@/components/ui/interactive-feature-section";
+import { MobileNavigation } from "@/components/ui/mobile-navigation";
 import Pricing6 from "@/components/ui/pricing-6";
 import { navAnchors, palette, serviceIds } from "@/lib/brand";
 import { dictionaries } from "@/lib/i18n";
@@ -31,6 +37,8 @@ function socialProfile(value: string | undefined, domain: string) {
 
 export function Home({ language }: { language: Language }) {
   const copy = dictionaries[language];
+  const portalVideo = "/assets/portal-utopic.mp4";
+  const hasPortalVideo = existsSync(join(process.cwd(), "public", portalVideo));
   const navItems = navAnchors.map((href, index) => ({ name: copy.nav.links[index], href }));
   const services = serviceIds.map((id) => ({ id, name: copy.pricing.plans[id].name }));
   const phone = process.env.UTOPIC_WHATSAPP?.replace(/\D/g, "");
@@ -45,28 +53,34 @@ export function Home({ language }: { language: Language }) {
 
   return (
     <>
+      <CinematicIntro copy={copy.intro} />
+      <LanguagePreference language={language} />
+      <TextReveals />
       <a className="skip-link" href="#inicio">{copy.skipLink}</a>
       <AnimatedNavFramer items={navItems} labels={copy.nav} />
+      <MobileNavigation items={navItems} labels={copy.nav}>
+        <LanguageSwitcher language={language} label={copy.languageSelector} />
+      </MobileNavigation>
       <main>
         <section id="inicio" className="hero" aria-labelledby="hero-title">
           <LanguageSwitcher language={language} label={copy.languageSelector} />
           <div className="hero-inner">
-            <div className="hero-main">
-              <h1 id="hero-title">{copy.hero.title}<br className="wide-break" /> <em>{copy.hero.emphasis}</em></h1>
-              <p className="hero-description">{copy.hero.description}</p>
-              <p className="hero-availability"><span aria-hidden="true" />{copy.hero.availability}</p>
+            <div className="hero-main" data-text-trigger="standard">
+              <h1 id="hero-title" data-text-reveal="characters">{copy.hero.title}<br className="wide-break" /> <em data-text-line="1">{copy.hero.emphasis}</em></h1>
+              <p className="hero-description" data-text-reveal="hero-copy" data-text-delay="290">{copy.hero.description}</p>
               <div className="action-row">
                 <ActionLink href="#contato">{copy.contact.quote}</ActionLink>
                 <ActionLink href="#projetos" tone="outline">{copy.hero.projects}</ActionLink>
               </div>
+              <p className="hero-availability"><span aria-hidden="true" />{copy.hero.availability}</p>
             </div>
             <div className="hero-portrait">
               <Image className="hero-image" src="/hero.png" alt="" fill preload unoptimized />
               <AnimatedSmoke className="hero-smoke" />
             </div>
-            <div className="hero-secondary">
-              <p className="hero-note-title">{copy.hero.secondaryTitle}<br /><em>{copy.hero.secondaryEmphasis}</em></p>
-              <p>{copy.hero.secondaryLine}<br className="hero-secondary-break" /> {copy.hero.secondaryContinuation}</p>
+            <div className="hero-secondary" data-text-trigger="standard">
+              <p className="hero-note-title" data-text-reveal="characters">{copy.hero.secondaryTitle}<br /><em data-text-line="1">{copy.hero.secondaryEmphasis}</em></p>
+              <p data-text-reveal="hero-copy" data-text-delay="290">{copy.hero.secondaryLine}<br className="hero-secondary-break" /> {copy.hero.secondaryContinuation}</p>
             </div>
             <HeroProfile copy={copy.profile} />
           </div>
@@ -84,13 +98,13 @@ export function Home({ language }: { language: Language }) {
           <div className="value-grid">
             <Globe />
             <div className="value-title">
-              <h2 id="value-title" className="section-title">
+              <h2 id="value-title" className="section-title" data-text-reveal="title">
                 <span>{copy.value.firstLine}</span>{" "}
                 <span>{copy.value.lead} <em>{copy.value.emphasis}</em></span>
               </h2>
             </div>
             <div className="value-copy">
-              <p>{copy.value.description}</p>
+              <p data-text-reveal="copy" data-text-delay="60">{copy.value.description}</p>
               <ActionLink href="#contato">{copy.contact.quote}</ActionLink>
             </div>
           </div>
@@ -101,17 +115,15 @@ export function Home({ language }: { language: Language }) {
         <Process copy={copy.process} />
         <FeaturesSection copy={copy.features} />
         <Pricing6 copy={copy.pricing} quote={copy.contact.quote} />
-        <Faq id="faq" aria-labelledby="faq-title" title={<span id="faq-title">{copy.faq.title} <em>{copy.faq.emphasis}</em></span>} items={copy.faq.items} eyebrow={copy.faq.label} />
+        <Faq id="faq" aria-labelledby="faq-title" title={<span id="faq-title">{copy.faq.title}<br /> <em>{copy.faq.emphasis}</em></span>} items={copy.faq.items} eyebrow={copy.faq.label} />
 
         <section id="contato" className="contact section-pad" aria-labelledby="contact-title">
+          <ContactBackground videoSrc={hasPortalVideo ? portalVideo : undefined} alt={copy.contact.portalImage} />
           <div className="wrap contact-grid">
-            <div>
-              <h2 id="contact-title" className="section-title">{copy.contact.title}<br /> <em>{copy.contact.emphasis}</em></h2>
-              <p>{copy.contact.description}</p>
+            <div className="contact-copy">
+              <h2 id="contact-title" className="section-title" data-text-reveal="title">{copy.contact.title}<br /> <em>{copy.contact.emphasis}</em></h2>
+              <p data-text-reveal="copy" data-text-delay="60">{copy.contact.description}</p>
               <ContactAction copy={copy.contact} services={services} whatsapp={whatsapp} email={email} />
-            </div>
-            <div className="contact-placeholder" role="img" aria-label={copy.contact.placeholderLabel}>
-              <span>{copy.contact.placeholder}</span>
             </div>
           </div>
         </section>

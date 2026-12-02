@@ -1,0 +1,286 @@
+"use client";
+
+import Image from "next/image";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import type { Dictionary } from "@/lib/i18n";
+import { introSessionKey } from "@/lib/intro";
+import styles from "./cinematic-intro.module.css";
+
+const covers = ["sp-talentos", "silva-manutencao", "fcsk"];
+const prefersReducedMotion = "(prefers-reduced-motion: reduce)";
+const perspectiveStep = Math.PI * 40 / 180;
+const millisecondsPerCover = 4350;
+
+function playCarousel(carousel: HTMLDivElement) {
+  const cards = Array.from(carousel.children) as HTMLElement[];
+  const start = performance.now();
+  let radius = 0;
+  let frame = 0;
+
+  function measure() {
+    const width = Math.max(560, carousel.clientWidth);
+    const cardWidth = width * .222;
+    const gap = width * .009;
+    radius = (cardWidth + gap) / (2 * Math.tan(perspectiveStep / 2));
+    carousel.style.setProperty("--card-width", `${cardWidth}px`);
+    carousel.style.setProperty("--card-radius", `${Math.max(4, width * .0065)}px`);
+    carousel.style.setProperty("--carousel-perspective", `${width * .354}px`);
+  }
+
+  function render(time: number) {
+    const offset = ((time - start) / millisecondsPerCover) % cards.length;
+    cards.forEach((card, index) => {
+      const relativeSlot = index - offset + cards.length / 2;
+      const slot = (relativeSlot + cards.length) % cards.length - cards.length / 2;
+      const visible = Math.abs(slot) < 1.92;
+      card.style.visibility = visible ? "visible" : "hidden";
+      if (!visible) return;
+
+      const angle = slot * perspectiveStep;
+      const x = radius * Math.sin(angle);
+      const z = radius * (1 - Math.cos(angle));
+      card.style.transform = `translate(-50%, -50%) translate3d(${x}px, 0, ${z}px) rotateY(${-angle}rad)`;
+    });
+    frame = requestAnimationFrame(render);
+  }
+
+  const resize = new ResizeObserver(measure);
+  resize.observe(carousel);
+  measure();
+  render(start);
+  return () => {
+    resize.disconnect();
+    cancelAnimationFrame(frame);
+  };
+}
+
+function wait(milliseconds: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      signal.removeEventListener("abort", cancel);
+      resolve();
+    }, milliseconds);
+    function cancel() {
+      window.clearTimeout(timer);
+      reject(signal.reason);
+    }
+    if (signal.aborted) cancel();
+    else signal.addEventListener("abort", cancel, { once: true });
+  });
+}
+
+async function decode(image: HTMLImageElement | null) {
+  if (!image) return false;
+  if (typeof image.decode !== "function") return image.complete && image.naturalWidth > 0;
+  try {
+    await image.decode();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+type IntroCopy = Dictionary["intro"];
+
+function IntroSequence({ copy, onDone }: { copy: IntroCopy; onDone: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const skip = useRef<HTMLButtonElement>(null);
+  const reel = useRef<HTMLDivElement>(null);
+  const carousel = useRef<HTMLDivElement>(null);
+  const notebook = useRef<HTMLDivElement>(null);
+  const screen = useRef<HTMLDivElement>(null);
+  const status = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const overlay = dialog.current;
+    const skipButton = skip.current;
+    const gallery = carousel.current;
+    const reelLayer = reel.current;
+    const camera = notebook.current;
+    const laptopScreen = screen.current;
+    const reduced = matchMedia(prefersReducedMotion);
+
+    if (!overlay || !skipButton || !gallery || !reelLayer || !camera || !laptopScreen ||
+        reduced.matches || !overlay.showModal || !overlay.animate || !("ResizeObserver" in window)) {
+      delete root.dataset.utopicIntro;
+      onDone();
+      return;
+    }
+
+    overlay.dataset.phase = "preparing";
+    overlay.showModal();
+    root.dataset.utopicIntro = "running";
+    try { sessionStorage.setItem(introSessionKey, "1"); } catch {}
+
+    const stage = overlay;
+    const signalController = new AbortController();
+    const { signal } = signalController;
+    const animations: Animation[] = [];
+    let stopCarousel: (() => void) | undefined;
+    let closing = false;
+    let mounted = true;
+
+    function complete() {
+      if (!mounted) return;
+      stage.close();
+      onDone();
+    }
+
+    function exit(immediately = false) {
+      if (closing) {
+        if (immediately) complete();
+        return;
+      }
+      closing = true;
+      signalController.abort();
+      delete root.dataset.utopicIntro;
+      stage.dataset.exiting = "true";
+      if (immediately) {
+        complete();
+        return;
+      }
+      const fade = stage.animate({ opacity: [1, 0] }, { duration: 620, easing: "ease-in-out", fill: "forwards" });
+      animations.push(fade);
+      void fade.finished.then(complete, () => {});
+    }
+
+    function dismiss() {
+      exit();
+    }
+
+    function cancel(event: Event) {
+      event.preventDefault();
+      dismiss();
+    }
+
+    function checkReducedMotion() {
+      if (reduced.matches) exit(true);
+    }
+
+    function updateZoom() {
+      if (!laptopScreen || !camera || !laptopScreen.offsetWidth || !laptopScreen.offsetHeight) return;
+      const scale = Math.max(stage.clientWidth / laptopScreen.offsetWidth, stage.clientHeight / laptopScreen.offsetHeight);
+      camera.style.setProperty("--screen-zoom", String(scale * 1.035));
+    }
+
+    const resize = new ResizeObserver(updateZoom);
+    resize.observe(stage);
+    resize.observe(laptopScreen);
+    updateZoom();
+    skipButton.addEventListener("click", dismiss);
+    stage.addEventListener("cancel", cancel);
+    reduced.addEventListener("change", checkReducedMotion);
+
+    const criticalMedia = Promise.allSettled([
+      document.fonts.ready,
+      decode(document.querySelector<HTMLImageElement>(".hero-image")),
+      decode(stage.querySelector<HTMLImageElement>("[data-intro-logo]")),
+    ]);
+
+    async function run(gallery: HTMLDivElement, camera: HTMLDivElement, reelLayer: HTMLDivElement) {
+      const media = Array.from(stage.querySelectorAll<HTMLImageElement>("[data-intro-stage-image]"));
+      const decoded = await Promise.race([
+        Promise.all(media.map(decode)).then(results => results.every(Boolean)),
+        wait(1600, signal).then(() => false),
+      ]);
+      if (!decoded) {
+        exit();
+        return;
+      }
+      stopCarousel = playCarousel(gallery);
+      stage.dataset.phase = "carousel";
+      await wait(1720, signal);
+
+      stage.dataset.phase = "notebook";
+      const rise = camera.animate([
+        { transform: "translate3d(0, 100dvh, 0)" },
+        { transform: "translate3d(0, 0, 0)" },
+      ], { duration: 1100, easing: "cubic-bezier(.2, .76, .24, 1)", fill: "both" });
+      animations.push(rise);
+      await rise.finished;
+      await wait(120, signal);
+
+      updateZoom();
+      stage.dataset.phase = "zoom";
+      const zoom = camera.animate([
+        { transform: "scale(1)" },
+        { transform: "scale(var(--screen-zoom))" },
+      ], { duration: 1360, easing: "cubic-bezier(.54, .03, .27, 1)", fill: "both" });
+      const pushReel = reelLayer.animate({
+        transform: ["scale(1)", "scale(1.12)"],
+      }, { duration: 1360, easing: "cubic-bezier(.54, .03, .27, 1)", fill: "both" });
+      animations.push(zoom, pushReel);
+      await zoom.finished;
+      if (signal.aborted) return;
+
+      stage.dataset.phase = "loading";
+      stopCarousel?.();
+      if (status.current) status.current.textContent = copy.loading;
+      await Promise.all([wait(680, signal), Promise.race([criticalMedia, wait(3600, signal)])]);
+      exit();
+    }
+
+    void run(gallery, camera, reelLayer).catch(() => {
+      if (!signal.aborted) exit();
+    });
+
+    return () => {
+      mounted = false;
+      signalController.abort();
+      stopCarousel?.();
+      resize.disconnect();
+      animations.forEach(animation => animation.cancel());
+      skipButton.removeEventListener("click", dismiss);
+      stage.removeEventListener("cancel", cancel);
+      reduced.removeEventListener("change", checkReducedMotion);
+      stage.close();
+      delete root.dataset.utopicIntro;
+    };
+  }, [copy.loading, onDone]);
+
+  return (
+    <dialog ref={dialog} className={styles.intro} aria-label={copy.label} data-cinematic-intro>
+      <div ref={reel} className={styles.reel} aria-hidden="true">
+        <div ref={carousel} className={styles.carousel}>
+          {[...covers, ...covers].map((project, index) => (
+            <div className={styles.card} key={`${project}-${index}`}>
+              <Image src={`/intro/${project}.webp`} alt="" fill unoptimized loading="eager" data-intro-stage-image />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className={styles.notebookAnchor} aria-hidden="true">
+        <div ref={notebook} className={styles.notebook}>
+          <Image src="/intro/notebook.webp" alt="" width={1684} height={934} unoptimized loading="eager" data-intro-stage-image />
+          <div ref={screen} className={styles.screen} data-intro-screen />
+        </div>
+      </div>
+      <div className={styles.loader} aria-hidden="true" data-intro-loader>
+        <Image src="/icon.png" alt="" width={156} height={156} unoptimized loading="eager" className={styles.logo} data-intro-logo />
+        <div className={styles.progress} />
+      </div>
+      <span ref={status} className="sr-only" role="status" />
+      <button ref={skip} type="button" className={styles.skip}>{copy.skip}</button>
+    </dialog>
+  );
+}
+
+export function CinematicIntro({ copy }: { copy: IntroCopy }) {
+  const [playing, setPlaying] = useState(false);
+  const onDone = useCallback(() => setPlaying(false), []);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (root.dataset.utopicIntro !== "pending") return;
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    const reloading = navigation?.type === "reload";
+    if (matchMedia(prefersReducedMotion).matches || (!reloading && (location.hash || window.scrollY > 16))) {
+      delete root.dataset.utopicIntro;
+      return;
+    }
+    setPlaying(true);
+  }, []);
+
+  return playing ? <IntroSequence copy={copy} onDone={onDone} /> : null;
+}

@@ -5,10 +5,16 @@ export const ptBR = {
   },
   languageSelector: "Selecionar idioma",
   skipLink: "Pular para o conteúdo",
+  intro: {
+    label: "Introdução da Utopic",
+    skip: "Pular introdução",
+    loading: "Carregando o site",
+  },
   nav: {
     label: "Navegação principal",
     homeLabel: "Utopic, início",
     expand: "Expandir menu",
+    collapse: "Fechar menu",
     links: ["Início", "Projetos", "Processo", "Serviços", "Contato"],
   },
   hero: {
@@ -74,6 +80,11 @@ export const ptBR = {
         category: "Manutenção Predial",
         month: "Junho de 2026",
         description: "Site institucional desenvolvido para uma empresa especializada em manutenção predial, com foco na apresentação dos serviços, no fortalecimento da credibilidade da marca e na geração de oportunidades comerciais.",
+      },
+      fcsk: {
+        name: "FCSK",
+        category: "Federação esportiva",
+        description: "Site da Federação Carioca de Karatê, com informações institucionais e opções de afiliação para atletas e academias.",
       },
     },
   },
@@ -197,8 +208,7 @@ export const ptBR = {
     title: "Seu próximo passo",
     emphasis: "começa aqui.",
     description: "Transforme a presença digital da sua empresa em uma experiência que transmite confiança, valor e profissionalismo.",
-    placeholder: "Imagem 3D pendente",
-    placeholderLabel: "Espaço para a imagem 3D da Utopic",
+    portalImage: "Portal azul da Utopic",
     start: "Iniciar meu projeto",
     quote: "Solicitar orçamento",
     close: "Fechar orçamento",

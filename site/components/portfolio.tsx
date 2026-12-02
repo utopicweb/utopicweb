@@ -2,15 +2,20 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Play, X } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
 
 import type { Dictionary } from "@/lib/i18n";
 import { formatText } from "@/lib/language";
 
 const projectAssets = [
-  { id: "sp-talentos", width: 1920, height: 959, dateTime: "2026-10" },
-  { id: "silva-manutencao", width: 1917, height: 891, dateTime: "2026-06" },
+  { id: "sp-talentos", width: 1920, height: 959, dateTime: "2026-10", tool: "editor" },
+  { id: "silva-manutencao", width: 1917, height: 891, dateTime: "2026-06", tool: "wordpress" },
+  { id: "fcsk", width: 1920, height: 959, dateTime: undefined, tool: "wordpress" },
 ] as const;
+const tools = {
+  editor: { name: "Visual Studio Code", icon: "/projetos/ferramentas/visual-studio-code.png" },
+  wordpress: { name: "WordPress", icon: "/projetos/ferramentas/wordpress.png" },
+};
 
 const cover = (id: string) => `/projetos/${id}.png`;
 
@@ -27,8 +32,8 @@ export function Portfolio({ copy }: { copy: Dictionary["portfolio"] }) {
   return (
     <section id="projetos" className="portfolio section-pad" aria-labelledby="portfolio-title">
       <div className="wrap">
-        <p className="eyebrow">{copy.label}</p>
-        <h2 id="portfolio-title" className="section-title">{copy.title}<br className="wide-break" /> <em>{copy.emphasis}</em></h2>
+        <p className="eyebrow" data-text-reveal="copy">{copy.label}</p>
+        <h2 id="portfolio-title" className="section-title" data-text-reveal="title">{copy.title}<br className="wide-break" /> <em>{copy.emphasis}</em></h2>
         <div className="project-grid">
           {projects.map((project) => (
             <article key={project.id} className="project-card">
@@ -42,17 +47,20 @@ export function Portfolio({ copy }: { copy: Dictionary["portfolio"] }) {
                 >
                   <span className="project-image">
                     <Image src={cover(project.id)} width={project.width} height={project.height} alt="" unoptimized />
-                    <span className="project-play" aria-hidden="true"><Play size={22} fill="currentColor" /></span>
                   </span>
-                  <span className="project-label">{project.name}<ArrowUpRight size={22} aria-hidden="true" /></span>
+                  <span className="project-label"><span data-text-reveal="copy">{project.name}</span><ArrowUpRight size={22} aria-hidden="true" /></span>
                 </button>
               </h3>
               <div className="project-info">
+                <p className="project-tool">
+                  <Image src={tools[project.tool].icon} alt="" width={18} height={18} unoptimized />
+                  {tools[project.tool].name}
+                </p>
                 <p className="project-meta">
                   <span>{project.category}</span>
-                  <time dateTime={project.dateTime}>{project.month}</time>
+                  {project.dateTime && "month" in project && <time dateTime={project.dateTime}>{project.month}</time>}
                 </p>
-                <p className="project-description">{project.description}</p>
+                <p className="project-description" data-text-reveal="copy" data-text-delay="60">{project.description}</p>
               </div>
             </article>
           ))}
@@ -81,7 +89,6 @@ export function Portfolio({ copy }: { copy: Dictionary["portfolio"] }) {
             <video
               ref={video}
               key={selected.id}
-              controls
               autoPlay
               muted
               loop

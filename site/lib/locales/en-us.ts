@@ -7,10 +7,16 @@ export const enUS: typeof ptBR = {
   },
   languageSelector: "Choose language",
   skipLink: "Skip to content",
+  intro: {
+    label: "Utopic introduction",
+    skip: "Skip introduction",
+    loading: "Loading the website",
+  },
   nav: {
     label: "Main navigation",
     homeLabel: "Utopic home",
     expand: "Expand menu",
+    collapse: "Close menu",
     links: ["Home", "Projects", "Process", "Services", "Contact"],
   },
   hero: {
@@ -76,6 +82,11 @@ export const enUS: typeof ptBR = {
         category: "Building Maintenance",
         month: "June 2026",
         description: "A company website for a building maintenance specialist, designed to showcase its services, build credibility, and generate new business opportunities.",
+      },
+      fcsk: {
+        name: "FCSK",
+        category: "Sports federation",
+        description: "The Rio de Janeiro karate federation’s website, with information about the organization and membership options for athletes and schools.",
       },
     },
   },
@@ -199,8 +210,7 @@ export const enUS: typeof ptBR = {
     title: "Your next step",
     emphasis: "starts here.",
     description: "Give your business a website that reflects the quality of your work and earns your customers’ trust.",
-    placeholder: "3D image pending",
-    placeholderLabel: "Placeholder for the Utopic 3D image",
+    portalImage: "Utopic’s blue portal",
     start: "Start my project",
     quote: "Request a quote",
     close: "Close quote form",

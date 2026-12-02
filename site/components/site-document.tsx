@@ -2,6 +2,7 @@ import type { Language } from "@/lib/language";
 import type { CSSProperties } from "react";
 import "@fontsource-variable/manrope/wght.css";
 import { palette } from "@/lib/brand";
+import { introBootstrap } from "@/lib/intro";
 import "@/app/globals.css";
 
 const tokens = {
@@ -14,7 +15,10 @@ const tokens = {
 
 export function SiteDocument({ language, children }: { language: Language; children: React.ReactNode }) {
   return (
-    <html lang={language}>
+    <html lang={language} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: introBootstrap }} />
+      </head>
       <body style={tokens}>{children}</body>
     </html>
   );

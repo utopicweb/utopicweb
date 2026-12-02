@@ -536,7 +536,9 @@ export default function BeamWordmarkFooter({
       <div className="bwf-inner">
         <div className="bwf-col">
           <p className="bwf-label" style={delay()}>
-            © {year} {label}
+            <span className="inline-block" data-text-reveal="copy">
+              © {year} {label}
+            </span>
           </p>
           {socials.length > 0 && (
             <ul className="bwf-socials">
@@ -586,7 +588,7 @@ export default function BeamWordmarkFooter({
         {columns.map((col, ci) => (
           <nav key={col.title + ci} className="bwf-col" aria-label={col.title}>
             <p className="bwf-label" style={delay()}>
-              {col.title}
+              <span className="inline-block" data-text-reveal="copy" data-text-delay={(ci + 1) * 60}>{col.title}</span>
             </p>
             <ul className="bwf-links">
               {col.links.map((l, li) => (
