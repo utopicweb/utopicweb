@@ -58,7 +58,9 @@ export default function Pricing6({ copy, quote }: { copy: PricingCopy; quote: st
         <div className="section-heading pricing-heading" data-text-trigger="words">
           <div>
             <p className="eyebrow" data-text-reveal="copy">{copy.label}</p>
-            <h2 id="pricing-title" className="section-title" data-text-reveal="words" data-text-anchor>{copy.title}<br /> <em>{copy.emphasis}</em></h2>
+            <h2 id="pricing-title" className="section-title" data-text-reveal="words" data-text-anchor>
+              {copy.title}<br className="pricing-break-mobile" />{" "}{copy.connector}<br className="pricing-break-desktop" /> <em>{copy.emphasis}</em>
+            </h2>
           </div>
           <p data-text-reveal="words" data-text-stagger="32" data-text-delay="180">{copy.description}</p>
         </div>

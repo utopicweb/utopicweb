@@ -48,7 +48,7 @@ export function Process({ copy }: { copy: Dictionary["process"] }) {
                   </div>
                 )}
                 <div className="process-detail">
-                  <h3 data-text-reveal="copy">{step.name} — {step.detailTitle}</h3>
+                  <h3 data-text-reveal="copy">{step.name}. {step.detailTitle}</h3>
                   <p data-text-reveal="copy" data-text-delay="60">{step.detail}</p>
                 </div>
               </motion.div>

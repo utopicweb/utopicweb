@@ -166,7 +166,8 @@ export const ptBR = {
   },
   pricing: {
     label: "Serviços e investimento",
-    title: "O site ideal para",
+    title: "O site ideal",
+    connector: "para",
     emphasis: "cada negócio.",
     description: "Soluções personalizadas para diferentes objetivos, com investimento transparente e sem complicações.",
     startingAt: "A partir de",

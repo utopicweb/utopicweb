@@ -168,7 +168,8 @@ export const enUS: typeof ptBR = {
   },
   pricing: {
     label: "Services and pricing",
-    title: "The right website for",
+    title: "The right website",
+    connector: "for",
     emphasis: "your business.",
     description: "Custom solutions for different goals, with straightforward, transparent pricing.",
     startingAt: "Starting at",
