@@ -87,7 +87,7 @@ function IntroSequence({ copy, onDone }: { copy: IntroCopy; onDone: () => void }
   const skip = useRef<HTMLButtonElement>(null);
   const reel = useRef<HTMLDivElement>(null);
   const carousel = useRef<HTMLDivElement>(null);
-  const notebook = useRef<HTMLDivElement>(null);
+  const device = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLSpanElement>(null);
 
@@ -97,11 +97,11 @@ function IntroSequence({ copy, onDone }: { copy: IntroCopy; onDone: () => void }
     const skipButton = skip.current;
     const gallery = carousel.current;
     const reelLayer = reel.current;
-    const camera = notebook.current;
-    const laptopScreen = screen.current;
+    const camera = device.current;
+    const deviceScreen = screen.current;
     const reduced = matchMedia(prefersReducedMotion);
 
-    if (!overlay || !skipButton || !gallery || !reelLayer || !camera || !laptopScreen ||
+    if (!overlay || !skipButton || !gallery || !reelLayer || !camera || !deviceScreen ||
         reduced.matches || !overlay.showModal || !overlay.animate || !("ResizeObserver" in window)) {
       delete root.dataset.utopicIntro;
       onDone();
@@ -159,14 +159,15 @@ function IntroSequence({ copy, onDone }: { copy: IntroCopy; onDone: () => void }
     }
 
     function updateZoom() {
-      if (!laptopScreen || !camera || !laptopScreen.offsetWidth || !laptopScreen.offsetHeight) return;
-      const scale = Math.max(stage.clientWidth / laptopScreen.offsetWidth, stage.clientHeight / laptopScreen.offsetHeight);
-      camera.style.setProperty("--screen-zoom", String(scale * 1.035));
+      if (!deviceScreen || !camera || !deviceScreen.offsetWidth || !deviceScreen.offsetHeight) return;
+      const scale = Math.max(stage.clientWidth / deviceScreen.offsetWidth, stage.clientHeight / deviceScreen.offsetHeight);
+      const overscan = Number(getComputedStyle(deviceScreen).getPropertyValue("--screen-overscan")) || 1.035;
+      camera.style.setProperty("--screen-zoom", String(scale * overscan));
     }
 
     const resize = new ResizeObserver(updateZoom);
     resize.observe(stage);
-    resize.observe(laptopScreen);
+    resize.observe(deviceScreen);
     updateZoom();
     skipButton.addEventListener("click", dismiss);
     stage.addEventListener("cancel", cancel);
@@ -192,7 +193,7 @@ function IntroSequence({ copy, onDone }: { copy: IntroCopy; onDone: () => void }
       stage.dataset.phase = "carousel";
       await wait(1720, signal);
 
-      stage.dataset.phase = "notebook";
+      stage.dataset.phase = "device";
       const rise = camera.animate([
         { transform: "translate3d(0, 100dvh, 0)" },
         { transform: "translate3d(0, 0, 0)" },
@@ -250,9 +251,12 @@ function IntroSequence({ copy, onDone }: { copy: IntroCopy; onDone: () => void }
           ))}
         </div>
       </div>
-      <div className={styles.notebookAnchor} aria-hidden="true">
-        <div ref={notebook} className={styles.notebook}>
-          <Image src="/intro/notebook.webp" alt="" width={1684} height={934} unoptimized loading="eager" data-intro-stage-image />
+      <div className={styles.deviceAnchor} aria-hidden="true">
+        <div ref={device} className={styles.device}>
+          <picture>
+            <source media="(max-width: 899px)" srcSet="/intro/smartphone.webp" width={887} height={1774} />
+            <Image src="/intro/notebook.webp" alt="" width={1684} height={934} unoptimized loading="eager" data-intro-stage-image />
+          </picture>
           <div ref={screen} className={styles.screen} data-intro-screen />
         </div>
       </div>

@@ -12,7 +12,6 @@ type Props = {
 };
 
 const mobileViewport = "(max-width: 899px)";
-const darkSections = ".hero, .hero-marquee, .benefits, .features-section, .contact, .bwf";
 
 export function MobileNavigation({ items, labels, children }: Props) {
   const [expanded, setExpanded] = useState(false);
@@ -22,28 +21,16 @@ export function MobileNavigation({ items, labels, children }: Props) {
 
   useEffect(() => {
     const mobile = matchMedia(mobileViewport);
-    let frame: number | undefined;
-
-    function updateContrast() {
-      frame = undefined;
-      const button = toggle.current;
-      if (!mobile.matches || !button) return;
-      const { top, height } = button.getBoundingClientRect();
-      const section = document.elementFromPoint(window.innerWidth / 2, top + height / 2)?.closest("main > *, footer.bwf");
-      if (section) button.toggleAttribute("data-light-surface", !section.matches(darkSections));
+    function updateBackdrop() {
+      if (mobile.matches) header.current?.toggleAttribute("data-scrolled", window.scrollY > 8);
     }
 
-    function scheduleContrast() {
-      if (mobile.matches && frame === undefined) frame = requestAnimationFrame(updateContrast);
-    }
-
-    updateContrast();
-    window.addEventListener("scroll", scheduleContrast, { passive: true });
-    window.addEventListener("resize", scheduleContrast);
+    updateBackdrop();
+    window.addEventListener("scroll", updateBackdrop, { passive: true });
+    window.addEventListener("resize", updateBackdrop);
     return () => {
-      if (frame !== undefined) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", scheduleContrast);
-      window.removeEventListener("resize", scheduleContrast);
+      window.removeEventListener("scroll", updateBackdrop);
+      window.removeEventListener("resize", updateBackdrop);
     };
   }, []);
 

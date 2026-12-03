@@ -64,7 +64,7 @@
 
 .card img { object-fit: cover; }
 
-.notebookAnchor {
+.deviceAnchor {
   position: absolute;
   z-index: 1;
   top: 50%;
@@ -74,23 +74,26 @@
   transform: translate(-50%, -43%);
 }
 
-.intro:is([data-phase="notebook"], [data-phase="zoom"], [data-phase="loading"]) .notebookAnchor {
+.intro:is([data-phase="device"], [data-phase="zoom"], [data-phase="loading"]) .deviceAnchor {
   visibility: visible;
 }
 
-.notebook {
+.device {
   position: relative;
   aspect-ratio: 1684 / 934;
   transform-origin: 50% 43%;
 }
 
-.notebook img {
+.device picture { display: block; }
+
+.device img {
   display: block;
   width: 100%;
   height: auto;
 }
 
 .screen {
+  --screen-overscan: 1.035;
   position: absolute;
   inset: 5% 12.56% 19%;
   background: #000;
@@ -160,8 +163,19 @@
 
 .skip:hover { border-color: rgb(255 255 255 / .6); }
 
-@media (max-width: 700px) {
-  .notebookAnchor { width: min(95vw, 148dvh); }
+@media (max-width: 899px) {
+  .deviceAnchor {
+    width: min(61vw, 34dvh, 17rem);
+    transform: translate(-50%, -50%);
+  }
+
+  .device { aspect-ratio: 1 / 2; transform-origin: center; }
+  .device :is(picture, img) { height: 100%; }
+  .screen {
+    --screen-overscan: 1.16;
+    inset: 2.96% 8.04%;
+    border-radius: 14.5% / 6.1%;
+  }
 }
 
 @keyframes loader-in {

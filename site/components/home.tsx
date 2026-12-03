@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { Fragment } from "react";
 import { AnimatedSmoke } from "@/components/animated-smoke";
 import { Benefits } from "@/components/benefits";
 import { CinematicIntro } from "@/components/cinematic-intro";
@@ -37,6 +38,7 @@ function socialProfile(value: string | undefined, domain: string) {
 
 export function Home({ language }: { language: Language }) {
   const copy = dictionaries[language];
+  const marqueeParts = copy.marquee.split("✳").slice(0, -1);
   const portalVideo = "/assets/portal-utopic.mp4";
   const hasPortalVideo = existsSync(join(process.cwd(), "public", portalVideo));
   const navItems = navAnchors.map((href, index) => ({ name: copy.nav.links[index], href }));
@@ -89,7 +91,19 @@ export function Home({ language }: { language: Language }) {
         <div className="hero-marquee">
           <div className="hero-marquee-track">
             {Array.from({ length: 12 }, (_, index) => (
-              <span key={index} aria-hidden={index > 0 || undefined}>{copy.marquee}</span>
+              <span key={index} aria-hidden={index > 0 || undefined}>
+                <span className="hero-marquee-desktop">{copy.marquee}</span>
+                <span className="hero-marquee-mobile">
+                  {marqueeParts.map(part => (
+                    <Fragment key={part}>
+                      {part}
+                      <svg className="hero-marquee-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M12 1.5v21M1.5 12h21M4.58 4.58l14.84 14.84m0-14.84L4.58 19.42" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+                      </svg>
+                    </Fragment>
+                  ))}
+                </span>
+              </span>
             ))}
           </div>
         </div>
