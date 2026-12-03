@@ -48,7 +48,8 @@ export const enUS: typeof ptBR = {
   },
   marquee: "CUSTOM DESIGN　✳　DIGITAL STRATEGY　✳　TECHNOLOGY　✳　PERFORMANCE　✳",
   value: {
-    firstLine: "Your business deserves recognition",
+    firstLine: "Your business",
+    secondLine: "deserves recognition",
     lead: "for",
     emphasis: "the value it delivers.",
     description: "Customers form an impression before they experience your service. We create digital experiences that show the quality of your work, build trust, and open up business opportunities.",

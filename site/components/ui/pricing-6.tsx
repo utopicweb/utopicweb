@@ -17,13 +17,13 @@ function PlanCard({ plan, quote, quoteFor, delay }: { plan: Plan6; quote: string
   const Icon = plan.icon;
   return (
     <article id={plan.id} className="plan-card" data-featured={plan.featured}>
-      <div className="plan-body">
+      <div className="plan-body" data-text-trigger="service">
         <Icon size={25} strokeWidth={1.6} aria-hidden="true" />
         <div>
-          <h3 data-text-reveal="service" data-text-observer="service" data-text-delay={delay}>{plan.name}</h3>
-          <p data-text-reveal="service" data-text-observer="service" data-text-delay={delay}>{plan.description}</p>
+          <h3 data-text-reveal="blur" data-text-delay={delay}>{plan.name}</h3>
+          <p data-text-reveal="blur" data-text-delay={delay}>{plan.description}</p>
         </div>
-        <div className="plan-price">
+        <div className="plan-price" data-text-reveal="blur" data-text-delay={delay}>
           {plan.priceNote && <small>{plan.priceNote}</small>}
           <strong>{plan.price}</strong>
         </div>
@@ -55,19 +55,19 @@ export default function Pricing6({ copy, quote }: { copy: PricingCopy; quote: st
   return (
     <section id="servicos" className="pricing-section section-pad" aria-labelledby="pricing-title">
       <div className="wrap">
-        <div className="section-heading pricing-heading" data-text-trigger="words">
+        <div className="section-heading pricing-heading" data-text-trigger="pricing">
           <div>
-            <p className="eyebrow" data-text-reveal="copy">{copy.label}</p>
-            <h2 id="pricing-title" className="section-title" data-text-reveal="words" data-text-anchor>
+            <p className="eyebrow" data-text-reveal="blur">{copy.label}</p>
+            <h2 id="pricing-title" className="section-title" data-text-reveal="blur" data-text-anchor>
               {copy.title}<br className="pricing-break-mobile" />{" "}{copy.connector}<br className="pricing-break-desktop" /> <em>{copy.emphasis}</em>
             </h2>
           </div>
-          <p data-text-reveal="words" data-text-stagger="32" data-text-delay="180">{copy.description}</p>
+          <p data-text-reveal="blur" data-text-delay="120">{copy.description}</p>
         </div>
         <div className="plan-grid">
           {plans.map((plan, index) => <PlanCard key={plan.id} plan={plan} quote={quote} quoteFor={copy.quoteFor} delay={[0, 80, 150][index]} />)}
         </div>
-        <p className="payment-note" data-text-reveal="copy">{copy.payment}</p>
+        <p className="payment-note" data-text-reveal="blur">{copy.payment}</p>
       </div>
     </section>
   );

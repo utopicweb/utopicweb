@@ -4,11 +4,10 @@ import { useEffect } from "react";
 
 const entrance = "cubic-bezier(.16, 1, .3, 1)";
 const easeOut = "cubic-bezier(.23, 1, .32, 1)";
-const power2Out = "cubic-bezier(.333333, 1, .666667, 1)";
 const selector = "[data-text-reveal]";
 const observers = {
   standard: { threshold: .08, rootMargin: "0px 0px -25px 0px" },
-  words: { threshold: .15, rootMargin: "0px 0px -12% 0px" },
+  pricing: { threshold: .15, rootMargin: "0px 0px -12% 0px" },
   service: { threshold: .12, rootMargin: "0px 0px -30px 0px" },
   faq: { threshold: .12, rootMargin: "0px 0px -10% 0px" },
   question: { threshold: .12, rootMargin: "0px 0px -20px 0px" },
@@ -16,7 +15,7 @@ const observers = {
 
 type ObserverPreset = keyof typeof observers;
 
-function splitText(target: HTMLElement, characters: boolean, delay: number) {
+function revealCharacters(target: HTMLElement, delay: number) {
   const layer = document.createElement("span");
   layer.className = "text-reveal-layer";
   layer.setAttribute("aria-hidden", "true");
@@ -25,8 +24,6 @@ function splitText(target: HTMLElement, characters: boolean, delay: number) {
   const range = document.createRange();
   const parts: { glyph: HTMLElement; delay: number }[] = [];
   const lineIndices = new Map<number, number>();
-  const interval = characters ? 18 : Number(target.dataset.textStagger ?? 80);
-  let wordIndex = 0;
 
   while (walker.nextNode()) {
     const node = walker.currentNode as Text;
@@ -37,7 +34,7 @@ function splitText(target: HTMLElement, characters: boolean, delay: number) {
 
     for (const word of node.data.matchAll(/\S+/gu)) {
       let offset = word.index;
-      for (const text of characters ? Array.from(word[0]) : [word[0]]) {
+      for (const text of Array.from(word[0])) {
         range.setStart(node, offset);
         offset += text.length;
         range.setEnd(node, offset);
@@ -45,7 +42,7 @@ function splitText(target: HTMLElement, characters: boolean, delay: number) {
         if (!rect.width || !rect.height) continue;
 
         const mask = document.createElement("span");
-        mask.className = characters ? "text-reveal-part text-reveal-mask" : "text-reveal-part";
+        mask.className = "text-reveal-part text-reveal-mask";
         mask.style.left = `${rect.left - bounds.left - target.clientLeft}px`;
         mask.style.top = `${rect.top - bounds.top - target.clientTop}px`;
         mask.style.width = `${rect.width}px`;
@@ -69,9 +66,9 @@ function splitText(target: HTMLElement, characters: boolean, delay: number) {
         mask.append(glyph);
         layer.append(mask);
 
-        const index = characters ? lineIndices.get(line) ?? 0 : wordIndex++;
-        if (characters) lineIndices.set(line, index + 1);
-        parts.push({ glyph, delay: delay + index * interval + (characters ? line * 120 : 0) });
+        const index = lineIndices.get(line) ?? 0;
+        lineIndices.set(line, index + 1);
+        parts.push({ glyph, delay: delay + index * 18 + line * 120 });
       }
     }
   }
@@ -79,13 +76,12 @@ function splitText(target: HTMLElement, characters: boolean, delay: number) {
   if (!parts.length) return { animations: [], layer };
   target.dataset.textState = "split";
   target.append(layer);
-  const distance = characters ? "translate3d(0,115%,0) rotate(2deg)" : "translate3d(0,14px,0)";
   const animations = parts.flatMap(({ glyph, delay }) => [
-    glyph.animate({ transform: [distance, "none"] }, {
-      delay, fill: "both", duration: characters ? 800 : 450, easing: characters ? entrance : power2Out,
+    glyph.animate({ transform: ["translate3d(0,115%,0) rotate(2deg)", "none"] }, {
+      delay, fill: "both", duration: 800, easing: entrance,
     }),
     glyph.animate({ opacity: [0, 1] }, {
-      delay, fill: "both", duration: characters ? 420 : 450, easing: characters ? "ease" : power2Out,
+      delay, fill: "both", duration: 420, easing: "ease",
     }),
   ]);
   return { animations, layer };
@@ -93,9 +89,10 @@ function splitText(target: HTMLElement, characters: boolean, delay: number) {
 
 function revealBlock(target: HTMLElement, effect: string, delay: number) {
   const withDelay = { delay, fill: "both" } as const;
-  if (effect === "wipe" || effect === "service" || effect === "question") {
-    const duration = effect === "service" ? 750 : effect === "question" && matchMedia("(max-width: 800px)").matches ? 650 : 900;
-    return [target.animate({ clipPath: ["inset(0 100% 0 0)", "inset(0)"] }, { ...withDelay, duration, easing: easeOut })];
+  if (effect === "blur") {
+    return [target.animate({ filter: ["blur(5px)", "blur(0px)"], opacity: [0, 1] }, {
+      ...withDelay, duration: 700, easing: easeOut,
+    })];
   }
   const hero = effect === "hero-copy";
   const animations = [
@@ -120,21 +117,15 @@ export function TextReveals() {
     const active = new Map<HTMLElement, () => void>();
     const triggers = new Map<ObserverPreset, IntersectionObserver>();
     const groups = new WeakMap<HTMLElement, Set<HTMLElement>>();
-    const servicesReadyAt = new WeakMap<HTMLElement, number>();
     let introObserver: MutationObserver | undefined;
     let stopped = false;
 
     function reveal(target: HTMLElement) {
       if (!pending.delete(target)) return;
       const effect = target.dataset.textReveal ?? "copy";
-      const section = target.closest("section");
-      const serviceWait = effect === "service" && section
-        ? Math.max(0, (servicesReadyAt.get(section) ?? 0) - performance.now())
-        : 0;
-      const individualQuestion = effect === "question" && matchMedia("(max-width: 800px)").matches;
-      const delay = (individualQuestion ? 0 : Number(target.dataset.textDelay ?? 0)) + serviceWait;
+      const delay = Number(target.dataset.textDelay ?? 0);
       delete target.dataset.textState;
-      const split = effect === "characters" || effect === "words" ? splitText(target, effect === "characters", delay) : null;
+      const split = effect === "characters" ? revealCharacters(target, delay) : null;
       const animations = split?.animations ?? revealBlock(target, effect, delay);
       const finish = () => {
         if (!active.delete(target)) return;
@@ -151,10 +142,7 @@ export function TextReveals() {
       registered.add(target);
       pending.add(target);
       target.dataset.textState = "waiting";
-      const candidate = target.closest<HTMLElement>("[data-text-trigger]");
-      const individualFaqText = candidate?.dataset.textTrigger === "faq" &&
-        (target.dataset.textReveal === "copy" || (target.dataset.textReveal === "question" && matchMedia("(max-width: 800px)").matches));
-      const group = individualFaqText ? null : candidate;
+      const group = target.dataset.textObserver ? null : target.closest<HTMLElement>("[data-text-trigger]");
       const anchor = group?.querySelector<HTMLElement>("[data-text-anchor]") ?? group ?? target;
       const preset = (group?.dataset.textTrigger ?? target.dataset.textObserver ?? "standard") as ObserverPreset;
       if (group) {
@@ -170,14 +158,6 @@ export function TextReveals() {
             const element = entry.target as HTMLElement;
             observer?.unobserve(element);
             const members = groups.get(element);
-            if (preset === "words" && members) {
-              const section = element.closest("section");
-              const intro = [...members].find(member => member.dataset.textStagger === "32");
-              if (section && intro) {
-                const words = intro.textContent?.match(/\S+/gu)?.length ?? 1;
-                servicesReadyAt.set(section, performance.now() + 180 + 450 + (words - 1) * 32 + 100);
-              }
-            }
             if (members) {
               members.forEach(reveal);
               groups.delete(element);
@@ -240,8 +220,9 @@ export function TextReveals() {
     }
 
     const root = document.documentElement;
+    const introIsBlocking = () => root.hasAttribute("data-utopic-intro") && root.dataset.utopicIntro !== "revealing";
     function start() {
-      if (stopped || reduce.matches || root.hasAttribute("data-utopic-intro")) return;
+      if (stopped || reduce.matches || introIsBlocking()) return;
       introObserver?.disconnect();
       document.querySelectorAll<HTMLElement>(selector).forEach(register);
       mutations.observe(document.body, { childList: true, subtree: true });
@@ -251,7 +232,7 @@ export function TextReveals() {
 
     void document.fonts.ready.then(() => {
       if (stopped || reduce.matches) return;
-      if (root.hasAttribute("data-utopic-intro")) {
+      if (introIsBlocking()) {
         introObserver = new MutationObserver(start);
         introObserver.observe(root, { attributeFilter: ["data-utopic-intro"] });
       }

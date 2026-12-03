@@ -452,6 +452,7 @@ html[data-utopic-intro] .hero-profile-progress span { animation-play-state: paus
   text-wrap: initial;
 }
 .value h2 em { color: var(--blue); font-size: 1.17em; }
+.value-mobile-break, .value-english-break { display: none; }
 @media (min-width: 900px) {
   .value-title { container-type: inline-size; }
   .value-title h2 { font-size: min(6.4cqi, 4.25rem); }
@@ -1126,13 +1127,15 @@ body:has([data-cinematic-intro][open][data-exiting]) { overflow: visible; }
 
   .value-grid {
     grid-template-columns: minmax(0, 1fr) clamp(4.5rem, 23.5vw, 13rem);
-    gap: clamp(1rem, 3.2vw, 2rem) clamp(.6rem, 3vw, 2rem);
+    gap: clamp(1rem, 3.2vw, 2rem) clamp(.25rem, 1.25vw, .75rem);
     padding-inline: var(--gutter);
   }
-  .value-title { grid-area: 1 / 1; min-width: 0; }
+  .value-title { grid-area: 1 / 1; min-width: 0; container-type: inline-size; }
   .value-grid .globe { grid-area: 1 / 2; }
-  .value h2 { font-size: clamp(1.225rem, 4.9vw, 2.75rem); line-height: 1.1; text-wrap: balance; }
-  .value-title h2 > span { display: block; }
+  .value h2 { font-size: clamp(1.25rem, 10.1cqi, 3.1rem); line-height: 1.1; }
+  .value-mobile-break { display: revert; }
+  :lang(en-US) .value-english-break { display: revert; }
+  :lang(en-US) .value-portuguese-break { display: none; }
   .value-copy {
     grid-area: 2 / 1 / 3 / -1;
     border-inline-start: 0;

@@ -19,6 +19,7 @@
 }
 
 .intro::backdrop { background: transparent; }
+:global(html[data-utopic-intro="revealing"]) .intro::backdrop { backdrop-filter: none; }
 
 .reel,
 .carousel {

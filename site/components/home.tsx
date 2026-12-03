@@ -68,7 +68,7 @@ export function Home({ language }: { language: Language }) {
           <LanguageSwitcher language={language} label={copy.languageSelector} />
           <div className="hero-inner">
             <div className="hero-main" data-text-trigger="standard">
-              <h1 id="hero-title" data-text-reveal="characters">{copy.hero.title}<br className="wide-break" /> <em data-text-line="1">{copy.hero.emphasis}</em></h1>
+              <h1 id="hero-title">{copy.hero.title}<br className="wide-break" /> <em>{copy.hero.emphasis}</em></h1>
               <p className="hero-description" data-text-reveal="hero-copy" data-text-delay="290">{copy.hero.description}</p>
               <div className="action-row">
                 <ActionLink href="#contato">{copy.contact.quote}</ActionLink>
@@ -113,8 +113,8 @@ export function Home({ language }: { language: Language }) {
             <Globe />
             <div className="value-title">
               <h2 id="value-title" className="section-title" data-text-reveal="title">
-                <span>{copy.value.firstLine}</span>{" "}
-                <span>{copy.value.lead} <em>{copy.value.emphasis}</em></span>
+                <span>{copy.value.firstLine}<br className="value-mobile-break" />{" "}{copy.value.secondLine}</span><br className="value-english-break" />{" "}
+                <span>{copy.value.lead}<br className="value-mobile-break value-portuguese-break" /> <em>{copy.value.emphasis}</em></span>
               </h2>
             </div>
             <div className="value-copy">

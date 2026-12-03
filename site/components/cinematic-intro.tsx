@@ -124,22 +124,42 @@ function IntroSequence({ copy, onDone }: { copy: IntroCopy; onDone: () => void }
     function complete() {
       if (!mounted) return;
       stage.close();
+      delete root.dataset.utopicIntro;
       onDone();
     }
 
-    function exit(immediately = false) {
+    function exit(mode: "curtain" | "fade" | "immediate" = "fade") {
       if (closing) {
-        if (immediately) complete();
+        if (mode === "immediate") complete();
         return;
       }
       closing = true;
       signalController.abort();
-      delete root.dataset.utopicIntro;
       stage.dataset.exiting = "true";
-      if (immediately) {
+      if (mode === "immediate") {
         complete();
         return;
       }
+      if (mode === "curtain") {
+        const timing = { duration: 900, easing: "cubic-bezier(.66, 0, .24, 1)", fill: "forwards" } as const;
+        const curtain = stage.animate({ transform: ["translateY(0)", "translateY(-100%)"] }, timing);
+        animations.push(curtain);
+        const portrait = document.querySelector(".hero-portrait");
+        if (portrait) {
+          animations.push(portrait.animate({
+            transform: ["scale(1.035)", "scale(1)"],
+            transformOrigin: ["50% 0%", "50% 0%"],
+          }, timing));
+        }
+        const title = document.getElementById("hero-title");
+        if (title) animations.push(title.animate({ filter: ["blur(4px)", "blur(0px)"], opacity: [0, 1] }, timing));
+        const controls = document.querySelectorAll(".floating-header, .mobile-header, .hero > .language-switcher, .hero-main .action-row");
+        controls.forEach(control => animations.push(control.animate({ opacity: [0, 1] }, timing)));
+        root.dataset.utopicIntro = "revealing";
+        void curtain.finished.then(complete, () => {});
+        return;
+      }
+      delete root.dataset.utopicIntro;
       const fade = stage.animate({ opacity: [1, 0] }, { duration: 620, easing: "ease-in-out", fill: "forwards" });
       animations.push(fade);
       void fade.finished.then(complete, () => {});
@@ -155,7 +175,7 @@ function IntroSequence({ copy, onDone }: { copy: IntroCopy; onDone: () => void }
     }
 
     function checkReducedMotion() {
-      if (reduced.matches) exit(true);
+      if (reduced.matches) exit("immediate");
     }
 
     function updateZoom() {
@@ -219,7 +239,7 @@ function IntroSequence({ copy, onDone }: { copy: IntroCopy; onDone: () => void }
       stopCarousel?.();
       if (status.current) status.current.textContent = copy.loading;
       await Promise.all([wait(680, signal), Promise.race([criticalMedia, wait(3600, signal)])]);
-      exit();
+      exit("curtain");
     }
 
     void run(gallery, camera, reelLayer).catch(() => {

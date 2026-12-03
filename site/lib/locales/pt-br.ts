@@ -46,7 +46,8 @@ export const ptBR = {
   },
   marquee: "DESIGN EXCLUSIVO　✳　ESTRATÉGIA DIGITAL　✳　TECNOLOGIA　✳　PERFORMANCE　✳",
   value: {
-    firstLine: "Seu negócio merece ser percebido",
+    firstLine: "Seu negócio merece",
+    secondLine: "ser percebido",
     lead: "pelo",
     emphasis: "valor que entrega.",
     description: "Antes de conhecer seu serviço, o cliente conhece sua imagem. Criamos experiências digitais que traduzem a qualidade do seu negócio em confiança e oportunidades comerciais.",
