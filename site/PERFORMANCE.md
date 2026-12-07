@@ -115,3 +115,53 @@ O payload medido é aproximadamente 85,5% menor que os 9.837 KiB informados orig
 - Lighthouse mobile 13.6.0: duas execuções válidas no build final; score 92 e 93; descoberta/prioridade eager do LCP passou nas duas. A árvore crítica caiu de 675 ms para 77 ms após pré-carregar a mesma fonte.
 - Chrome headless: páginas retornaram HTTP 200 em 390 px mobile e 1440 px desktop; nenhuma exceção, erro de console ou requisição falha; nenhuma rolagem horizontal. Hero, capas e imagens de dispositivo carregaram. As capas mobile e desktop selecionaram a variante esperada.
 - O INP de campo não pode ser deduzido de Lighthouse de laboratório; requer dados reais de usuários (CrUX/RUM).
+
+## Auditoria 3: alertas atuais de JavaScript, DOM e renderização
+
+Data: 7 de dezembro de 2026. Cópias dos quatro componentes e cinco imagens mobile alterados nesta rodada foram preservadas em `/home/erick/.codex/backups/utopic-performance-round3-2026-12-07/`, com hashes em `SHA256SUMS`.
+
+### Alterações
+
+- Reduzi as cópias repetidas do marquee de 12 para 6. Medi a largura de cada repetição em viewports de 320 a 3.840 px: seis cópias ainda cobrem a área de loop sem lacunas. A contagem DOM mobile caiu de 767 para 701 nós (redução de 66, ou 8,6%). Essa contagem é medição direta do Chrome após a introdução; Lighthouse 13.6 não expôs um diagnóstico `dom-size` nessa sessão, então o alerta de DOM excessivo não foi reproduzido como auditoria Lighthouse.
+- O carrossel decodifica cada URL de imagem uma vez, mesmo com duas instâncias visuais de cada capa.
+- O globo não desenha milhares de pontos antes de entrar na viewport. Mantive a rotação e a pausa fora da viewport. Substituí também a geração com `Array.flat` por loops.
+- Substituí `flatMap` no Text Reveal por um loop equivalente, mantendo os mesmos delays, easing e animações.
+- Recomprimi cinco WebPs usados no mobile, mantendo dimensões, transparência e formato. O conjunto caiu de 239.136 B para 178.190 B, economia de 60.946 B (25,5%). SSIM contra as variantes anteriores ficou entre 0,9908 e 0,9995; a maior parte da diferença visual está nas capas do carrossel, que aparecem reduzidas na tela.
+
+### Validação e comparação local
+
+Medições com Lighthouse 13.6.0, Chrome 158, viewport simulada 412 × 823, DPR 1,75 e throttling 4G. Antes das alterações, uma execução local marcou 74 pontos, LCP 3,7 s e TBT 580 ms. Depois, duas execuções do mesmo build marcaram 90 pontos em ambas. O score do Lighthouse varia com tarefas longas e não deve ser comparado a uma única execução externa como se fosse ambiente idêntico.
+
+| Métrica | Referência informada pelo usuário | Antes desta rodada, medição local | Depois, duas medições locais |
+|---|---:|---:|---:|
+| Pontuação | 79 | 74 | 90 e 90 |
+| FCP | não informado nesta nova referência | 1,1 s | 1,1 s em ambas |
+| LCP | elemento a investigar | 3,7 s | 3,4–3,5 s |
+| TBT | não informado nesta nova referência | 580 ms | 120–140 ms |
+| CLS | não informado nesta nova referência | 0 | 0 |
+| Speed Index | não informado nesta nova referência | 3,0 s | 2,5–2,7 s |
+| Payload | não informado nesta nova referência | 1.395 KiB | 1.335 KiB (1.366.896 B) |
+| Economia de imagens estimada | 112 KiB | 158 KiB | 77 KiB |
+| JS não utilizado estimado | 55 KiB | 55 KiB | 55 KiB |
+| JS legado estimado | 12 KiB | 12 KiB | 12 KiB |
+
+O LCP continua sendo `img.hero-image`, já com preload, prioridade alta e carregamento eager; essas verificações passaram. O tempo ainda ficou em 3,4–3,5 s, acima da meta de 2,5 s. O TBT caiu de 580 para 120–140 ms nesta comparação local, mas ainda não alcança os 40 ms registrados no primeiro resultado do usuário. O Lighthouse encontrou cinco tarefas longas; a maior durou 214 ms no chunk compartilhado `794`.
+
+### Alertas que permanecem
+
+- **Render-blocking:** o insight estimou 200 ms no teste final e lista os dois CSS do Next. O valor varia entre sessões e não é igual aos 410 ms fornecidos pelo usuário. Os arquivos são necessários para o primeiro desenho visual; não usei carregamento tardio de CSS que pudesse causar flash ou layout sem estilo.
+- **Árvore de dependências:** a cadeia crítica mais longa foi 70 ms na última execução, formada pelo documento e CSS. O insight continua sinalizando a cadeia, embora o CSS da fonte Manrope já seja pré-carregado desde a rodada anterior.
+- **JavaScript não utilizado:** estimativa permanece em 55 KiB, atribuída ao runtime compartilhado do Next e ao chunk de cliente. A troca para `LazyMotion` já havia sido aplicada na rodada anterior. Não removi animações para baixar o número.
+- **JavaScript legado:** ainda são estimados 12 KiB no chunk compartilhado `794`. Removi `flat` e `flatMap` do código da aplicação, mas o alerta do Lighthouse continua localizado no runtime do Next. Não alterei a matriz de navegadores suportados nem instalei polyfills.
+- **Reflow:** a última execução passou no insight de reflow forçado; uma medição anterior desta rodada apontava cerca de 54 ms. A leitura síncrona de `offsetWidth` no wordmark já havia sido removida. Como a atribuição varia e os chunks são minificados, ainda não atribuo o alerta geral a uma função específica.
+- **Imagens:** a economia estimada caiu para 77 KiB, abaixo dos 112 KiB da referência fornecida, mas o Lighthouse ainda sugere compressão/redimensionamento de alguns recursos. Não reduzi mais as imagens do smartphone e do notebook: o enquadramento amplia esses assets durante a introdução, e perda de resolução ficaria visível.
+- **DOM:** a contagem manual atual é 701 elementos após a introdução. O alerta específico não apareceu nos diagnósticos emitidos por esta versão do Lighthouse; a redução de duplicatas foi segura, mas não comprova por si só que a instalação original ultrapassava um limite de DOM.
+
+### Testes executados
+
+- `npm run build`: passou (Next.js 16.4.6, Webpack).
+- `npm run typecheck`: passou.
+- Lighthouse mobile: duas execuções do build final, ambas com score 90; sem falhas de requisição. A descoberta e a prioridade do LCP passaram.
+- Chrome headless: 390 px mobile e 1.440 px desktop retornaram HTTP 200, sem erros de console, exceções, requisições falhas ou overflow horizontal. A variante de capa correta carregou em cada viewport.
+- As cinco imagens foram decodificadas e comparadas contra o backup; dimensões e canais de transparência foram preservados.
+- O INP de campo continua sem medição; requer dados reais de usuários.

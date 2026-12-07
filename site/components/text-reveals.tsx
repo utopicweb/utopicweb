@@ -76,14 +76,17 @@ function revealCharacters(target: HTMLElement, delay: number) {
   if (!parts.length) return { animations: [], layer };
   target.dataset.textState = "split";
   target.append(layer);
-  const animations = parts.flatMap(({ glyph, delay }) => [
-    glyph.animate({ transform: ["translate3d(0,115%,0) rotate(2deg)", "none"] }, {
-      delay, fill: "both", duration: 800, easing: entrance,
-    }),
-    glyph.animate({ opacity: [0, 1] }, {
-      delay, fill: "both", duration: 420, easing: "ease",
-    }),
-  ]);
+  const animations: Animation[] = [];
+  for (const { glyph, delay: animationDelay } of parts) {
+    animations.push(
+      glyph.animate({ transform: ["translate3d(0,115%,0) rotate(2deg)", "none"] }, {
+        delay: animationDelay, fill: "both", duration: 800, easing: entrance,
+      }),
+      glyph.animate({ opacity: [0, 1] }, {
+        delay: animationDelay, fill: "both", duration: 420, easing: "ease",
+      }),
+    );
+  }
   return { animations, layer };
 }
 

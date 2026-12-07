@@ -201,8 +201,9 @@ function IntroSequence({ copy, onDone }: { copy: IntroCopy; onDone: () => void }
 
     async function run(gallery: HTMLDivElement, camera: HTMLDivElement, reelLayer: HTMLDivElement) {
       const media = Array.from(stage.querySelectorAll<HTMLImageElement>("[data-intro-stage-image]"));
+      const uniqueMedia = [...new Map(media.map(image => [image.currentSrc || image.src, image])).values()];
       const decoded = await Promise.race([
-        Promise.all(media.map(decode)).then(results => results.every(Boolean)),
+        Promise.all(uniqueMedia.map(decode)).then(results => results.every(Boolean)),
         wait(1600, signal).then(() => false),
       ]);
       if (!decoded) {

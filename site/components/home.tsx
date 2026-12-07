@@ -100,7 +100,7 @@ export function Home({ language }: { language: Language }) {
 
         <div className="hero-marquee">
           <div className="hero-marquee-track">
-            {Array.from({ length: 12 }, (_, index) => (
+            {Array.from({ length: 6 }, (_, index) => (
               <span key={index} aria-hidden={index > 0 || undefined}>
                 <span className="hero-marquee-desktop">{copy.marquee}</span>
                 <span className="hero-marquee-mobile">

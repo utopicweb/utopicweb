@@ -3,16 +3,20 @@
 import { useEffect, useRef } from "react";
 import { palette } from "@/lib/brand";
 
-const sphere = Array.from({ length: 29 }, (_, row) => {
+const sphere: { angle: number; width: number; y: number }[] = [];
+
+for (let row = 0; row < 29; row++) {
   const lat = ((row + 1) / 30 - 0.5) * Math.PI;
   const count = Math.max(4, Math.round(75 * Math.cos(lat)));
 
-  return Array.from({ length: count }, (_, column) => ({
-    angle: (column / count) * Math.PI * 2,
-    width: Math.cos(lat),
-    y: Math.sin(lat),
-  }));
-}).flat();
+  for (let column = 0; column < count; column++) {
+    sphere.push({
+      angle: (column / count) * Math.PI * 2,
+      width: Math.cos(lat),
+      y: Math.sin(lat),
+    });
+  }
+}
 
 export function Globe() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -62,6 +66,7 @@ export function Globe() {
     function refresh() {
       cancelAnimationFrame(request);
       last = 0;
+      if (!visible) return;
       draw(performance.now());
     }
 
