@@ -54,7 +54,11 @@ export function Benefits({ copy }: { copy: Dictionary["benefits"] }) {
               style={{ y: reducedMotion ? 0 : notebookY, opacity: reducedMotion ? 1 : notebookOpacity }}
             >
               <picture>
-                <source media="(max-width: 899px)" srcSet="/beneficios/notebook-mobile.webp" />
+                <source
+                  media="(max-width: 899px)"
+                  srcSet="/beneficios/notebook-mobile-512.webp 512w, /beneficios/notebook-mobile-672.webp 672w, /beneficios/notebook-mobile.webp 768w"
+                  sizes="(max-width: 639px) calc(100vw - 2.25rem), 39rem"
+                />
                 <Image
                   src="/beneficios/notebook.webp"
                   alt={copy.image}

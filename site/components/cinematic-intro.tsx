@@ -178,17 +178,33 @@ function IntroSequence({ copy, onDone }: { copy: IntroCopy; onDone: () => void }
       if (reduced.matches) exit("immediate");
     }
 
+    let stageWidth = 0;
+    let stageHeight = 0;
+    let screenWidth = 0;
+    let screenHeight = 0;
+    const mobileViewport = matchMedia("(max-width: 899px)");
+
     function updateZoom() {
-      if (!deviceScreen || !camera || !deviceScreen.offsetWidth || !deviceScreen.offsetHeight) return;
-      const scale = Math.max(stage.clientWidth / deviceScreen.offsetWidth, stage.clientHeight / deviceScreen.offsetHeight);
-      const overscan = Number(getComputedStyle(deviceScreen).getPropertyValue("--screen-overscan")) || 1.035;
+      if (!camera || !stageWidth || !stageHeight || !screenWidth || !screenHeight) return;
+      const scale = Math.max(stageWidth / screenWidth, stageHeight / screenHeight);
+      const overscan = mobileViewport.matches ? 1.16 : 1.035;
       camera.style.setProperty("--screen-zoom", String(scale * overscan));
     }
 
-    const resize = new ResizeObserver(updateZoom);
+    const resize = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target === stage) {
+          stageWidth = entry.contentRect.width;
+          stageHeight = entry.contentRect.height;
+        } else if (entry.target === deviceScreen) {
+          screenWidth = entry.contentRect.width;
+          screenHeight = entry.contentRect.height;
+        }
+      }
+      updateZoom();
+    });
     resize.observe(stage);
     resize.observe(deviceScreen);
-    updateZoom();
     skipButton.addEventListener("click", dismiss);
     stage.addEventListener("cancel", cancel);
     reduced.addEventListener("change", checkReducedMotion);

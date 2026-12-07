@@ -165,3 +165,41 @@ O LCP continua sendo `img.hero-image`, já com preload, prioridade alta e carreg
 - Chrome headless: 390 px mobile e 1.440 px desktop retornaram HTTP 200, sem erros de console, exceções, requisições falhas ou overflow horizontal. A variante de capa correta carregou em cada viewport.
 - As cinco imagens foram decodificadas e comparadas contra o backup; dimensões e canais de transparência foram preservados.
 - O INP de campo continua sem medição; requer dados reais de usuários.
+
+## Auditoria 4: LCP, imagens responsivas e layout da introdução
+
+Data: 7 de dezembro de 2026. Os arquivos originais alterados nesta rodada foram copiados para `/tmp/utopic-performance-backup-20261207/` antes das edições.
+
+### Diagnóstico e alterações
+
+- **LCP da Hero:** o Lighthouse continua identificando `img.hero-image`. O componente em `components/home.tsx` já usa `next/image`, preload, `fetchPriority="high"`, `sizes` e carregamento eager; os três checks de descoberta e prioridade passaram nas execuções. A medição local não reproduziu o atraso de renderização de 2.030 ms informado pelo PageSpeed: os dois relatórios finais mediram 81,5 ms e 95,2 ms para esse subtempo. Não alterei a imagem ou a sequência do preloader sem reproduzir a causa.
+- **Dimensões de imagem:** no relatório local, o notebook mobile aparecia como 768 × 512 px para um alvo efetivo de aproximadamente 646 × 431 px em viewport 412 px/DPR 1,75. Criei variantes WebP 512 × 341 e 672 × 448 mantendo transparência e qualidade 88; `components/benefits.tsx` agora seleciona a fonte por `srcset` e `sizes`. No viewport de 412 px, a transferência da imagem caiu de 67.156 B para 47.396 B, economia de 19.760 B (29,4%). Em 320 px, a variante selecionada pesa 31.116 B.
+- **Imagens cinematográficas:** reencodei `public/intro/smartphone.webp` e `public/intro/fcsk-mobile.webp` em WebP qualidade 80, mantendo dimensões e canal alpha do smartphone. Comparadas no tamanho apresentado pelo Lighthouse, as versões tiveram SSIM 0,99992 e 0,99910. Os arquivos foram de 55.742 B para 48.442 B e de 20.890 B para 15.768 B. A verificação local da entrega reduziu a oportunidade restante de imagens de 77 KiB para 36 KiB; ainda há uma estimativa de 36 KiB associada ao telefone da introdução, pois o zoom amplia o dispositivo na tela.
+- **Reflow no zoom:** `components/cinematic-intro.tsx` deixou de ler `offsetWidth`, `clientWidth` e `getComputedStyle` ao atualizar o zoom. O cálculo agora usa dimensões já fornecidas pelo `ResizeObserver`, preservando os fatores de escala desktop e mobile. O insight de reflow ainda registrou 39,7 ms não atribuídos na última execução; portanto, não considero todo o problema resolvido nem atribuo esse restante a uma função do projeto.
+- **JavaScript, CSS e DOM:** o chunk `794` segue identificado como runtime compartilhado do Next.js; o código reportado como não utilizado inclui esse runtime e o chunk da rota. Permaneceram 12 KiB de JavaScript legado e cerca de 56 KiB não utilizados. As duas folhas CSS continuam bloqueando a renderização, com estimativa variável de 150–210 ms. A contagem observada foi 707 elementos, próxima aos 731 informados, e não identifiquei uma estrutura segura para remover sem risco às seções. Não alterei dependências nem o suporte a navegadores.
+
+### Medições locais
+
+Build de produção em Next.js 16.4.6/Webpack e Lighthouse 13.6.0, Chrome headless, viewport mobile 412 × 823, DPR 1,75 e throttling simulado lento. Uma execução anterior à rodada tinha 0,81 pontos, FCP 1,1 s, LCP 2,7 s, TBT 562 ms, CLS 0, Speed Index 3,3 s e payload 1.366.946 B. Duas execuções após a rodada variaram:
+
+| Métrica | Antes da rodada | Depois da rodada, duas execuções |
+|---|---:|---:|
+| Pontuação Lighthouse | 0,81 | 0,90 e 0,95 |
+| FCP | 1,1 s | 1,1 s nas duas |
+| LCP | 2,7 s | 3,4 s e 2,7 s |
+| TBT | 562 ms | 160 ms e 100 ms |
+| CLS | 0 | 0 nas duas |
+| Speed Index | 3,3 s | 2,7 s e 2,4 s |
+| Payload total | 1.366.946 B | 1.334.584 B |
+| Economia estimada em imagens | 77 KiB | 36 KiB |
+| JavaScript não utilizado | 55.995 B | 55.995–56.049 B |
+
+O payload caiu 32.362 B (2,4%) nesta comparação local. A variação entre execuções impede atribuir a melhora de pontuação ou TBT somente a esta rodada; o ganho comprovado diretamente no payload vem das imagens descritas acima. O LCP total variou de 2,7 a 3,4 s, então a meta de 2,5 s não foi comprovada nesta rodada. A nota 0,95 apareceu em uma das duas execuções e não é uma garantia de resultado no PageSpeed público.
+
+### Validação e pendências
+
+- `npm run build`: passou após as alterações de código e assets.
+- Lighthouse 13.6.0: duas execuções finais; prioridade, descoberta no HTML e eager load do LCP passaram em ambas.
+- Chrome headless: português e inglês nas larguras 320, 375, 390, 430 e 768 px; sem overflow horizontal. As imagens responsivas carregaram.
+- Permanecem os 12 KiB de JavaScript legado, cerca de 56 KiB de JavaScript não utilizado, o CSS bloqueante, uma estimativa residual de imagem e reflows não atribuídos. Para atribuir tarefas longas e o atraso externo de 2.030 ms é necessário um trace da mesma página/sessão do PageSpeed, com source maps do build publicado.
+- INP de campo não é inferível por esta medição; requer dados reais (CrUX/RUM). Nenhuma dependência foi instalada.
