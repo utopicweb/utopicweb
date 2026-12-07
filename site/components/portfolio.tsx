@@ -13,11 +13,11 @@ const projectAssets = [
   { id: "fcsk", width: 1920, height: 959, dateTime: undefined, tool: "wordpress" },
 ] as const;
 const tools = {
-  editor: { name: "Visual Studio Code", icon: "/projetos/ferramentas/visual-studio-code.png" },
-  wordpress: { name: "WordPress", icon: "/projetos/ferramentas/wordpress.png" },
+  editor: { name: "Visual Studio Code", icon: "/projetos/ferramentas/visual-studio-code.webp" },
+  wordpress: { name: "WordPress", icon: "/projetos/ferramentas/wordpress.webp" },
 };
 
-const cover = (id: string) => `/projetos/${id}.png`;
+const cover = (id: string) => `/projetos/${id}.webp`;
 
 export function Portfolio({ copy }: { copy: Dictionary["portfolio"] }) {
   const projects = projectAssets.map((asset) => ({ ...asset, ...copy.projects[asset.id] }));
@@ -46,14 +46,21 @@ export function Portfolio({ copy }: { copy: Dictionary["portfolio"] }) {
                   onClick={() => setSelected(project)}
                 >
                   <span className="project-image">
-                    <Image src={cover(project.id)} width={project.width} height={project.height} alt="" unoptimized />
+                    <Image
+                      src={cover(project.id)}
+                      width={project.width}
+                      height={project.height}
+                      alt=""
+                      loading="lazy"
+                      sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                    />
                   </span>
                   <span className="project-label"><span data-text-reveal="copy">{project.name}</span><ArrowUpRight size={22} aria-hidden="true" /></span>
                 </button>
               </h3>
               <div className="project-info">
                 <p className="project-tool">
-                  <Image src={tools[project.tool].icon} alt="" width={18} height={18} unoptimized />
+                  <Image src={tools[project.tool].icon} alt="" width={18} height={18} loading="lazy" />
                   {tools[project.tool].name}
                 </p>
                 <p className="project-meta">
@@ -93,7 +100,7 @@ export function Portfolio({ copy }: { copy: Dictionary["portfolio"] }) {
               muted
               loop
               playsInline
-              preload="metadata"
+              preload="none"
               poster={cover(selected.id)}
               aria-label={formatText(copy.video, { project: selected.name })}
               src={`/projetos/${selected.id}.webm`}

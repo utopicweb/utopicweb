@@ -11,7 +11,15 @@ export function AnimatedSmoke({ className }: { className?: string }) {
 
   return (
     <div ref={layer} className={cn("animated-smoke", className)} aria-hidden="true" data-smoke-active={inView || undefined}>
-      <Image className="animated-smoke-image" src="/beneficios/background.png" alt="" fill unoptimized />
+      <Image
+        className="animated-smoke-image"
+        src="/beneficios/background.webp"
+        alt=""
+        fill
+        unoptimized
+        loading={className === "hero-smoke" ? "eager" : "lazy"}
+        fetchPriority="low"
+      />
     </div>
   );
 }

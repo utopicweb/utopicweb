@@ -555,6 +555,7 @@ html[data-utopic-intro] .hero-profile-progress span { animation-play-state: paus
   margin-block-end: calc(-1 * var(--benefits-stone-bleed));
 }
 .benefits-notebook { position: absolute; inset: 0; }
+.benefits-notebook picture { display: block; width: 100%; height: 100%; }
 .benefits-notebook img {
   display: block;
   width: 100%;

@@ -8,13 +8,13 @@ import type { Dictionary } from "@/lib/i18n";
 import { formatText } from "@/lib/language";
 
 const stepImages = [
-  { src: "/processo/metodologia.png", width: 1672, height: 941 },
-  { src: "/processo/identidadevisual.png", width: 1671, height: 941 },
-  { src: "/processo/sitemap.png", width: 1672, height: 941 },
-  { src: "/processo/wireframe.png", width: 1672, height: 941 },
-  { src: "/processo/organizacao.png", width: 1670, height: 942 },
-  { src: "/processo/desenvolvimento.png", width: 1670, height: 941 },
-  { src: "/processo/seo.png", width: 1671, height: 941 },
+  { src: "/processo/metodologia.webp", width: 1672, height: 941 },
+  { src: "/processo/identidadevisual.webp", width: 1671, height: 941 },
+  { src: "/processo/sitemap.webp", width: 1672, height: 941 },
+  { src: "/processo/wireframe.webp", width: 1672, height: 941 },
+  { src: "/processo/organizacao.webp", width: 1670, height: 942 },
+  { src: "/processo/desenvolvimento.webp", width: 1670, height: 941 },
+  { src: "/processo/seo.webp", width: 1671, height: 941 },
 ];
 
 export function Process({ copy }: { copy: Dictionary["process"] }) {
@@ -40,7 +40,7 @@ export function Process({ copy }: { copy: Dictionary["process"] }) {
               >
                 {image ? (
                   <div className="process-media">
-                    <Image src={image.src} alt={step.name} width={image.width} height={image.height} unoptimized />
+                    <Image src={image.src} alt={step.name} width={image.width} height={image.height} loading="lazy" sizes="(max-width: 899px) 90vw, 50vw" />
                   </div>
                 ) : (
                   <div className="process-media process-placeholder">

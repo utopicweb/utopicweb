@@ -77,7 +77,15 @@ export function Home({ language }: { language: Language }) {
               <p className="hero-availability"><span aria-hidden="true" />{copy.hero.availability}</p>
             </div>
             <div className="hero-portrait">
-              <Image className="hero-image" src="/hero.png" alt="" fill preload unoptimized />
+              <Image
+                className="hero-image"
+                src="/hero.webp"
+                alt=""
+                fill
+                preload
+                fetchPriority="high"
+                sizes="(max-width: 899px) 280vw, 100vw"
+              />
               <AnimatedSmoke className="hero-smoke" />
             </div>
             <div className="hero-secondary" data-text-trigger="standard">

@@ -25,7 +25,7 @@ export function ContactBackground({ videoSrc, alt }: { videoSrc?: string; alt: s
 
   return (
     <div ref={layer} className="contact-background">
-      <Image src={poster} alt={alt} fill unoptimized />
+      <Image src={poster} alt={alt} fill unoptimized loading="lazy" fetchPriority="low" />
       {videoSrc && allowsMotion && inView && !videoFailed && (
         <video
           src={videoSrc}
