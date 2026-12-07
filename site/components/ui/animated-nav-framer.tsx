@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, useScroll, useMotionValueEvent, useReducedMotion, type Variants } from "framer-motion";
+import { m, useScroll, useMotionValueEvent, useReducedMotion, type Variants } from "framer-motion";
 import { Menu } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n";
 
@@ -101,7 +101,7 @@ export function AnimatedNavFramer({ items, labels }: {
 
   return (
     <header className="floating-header">
-      <motion.nav
+      <m.nav
         aria-label={labels.label}
         initial={false}
         animate={state}
@@ -112,18 +112,18 @@ export function AnimatedNavFramer({ items, labels }: {
         className="floating-nav"
       >
         <div className="floating-nav-content" ref={content} inert={!isExpanded}>
-          <motion.a href="#inicio" className="nav-mark" aria-label={labels.homeLabel} variants={reduced ? undefined : logoVariants}>
+          <m.a href="#inicio" className="nav-mark" aria-label={labels.homeLabel} variants={reduced ? undefined : logoVariants}>
             utopic<span>.</span>
-          </motion.a>
+          </m.a>
           <div id="nav-links" className="nav-links">
             {items.map((item) => (
-              <motion.a key={item.name} href={item.href} variants={reduced ? undefined : itemVariants}>
+              <m.a key={item.name} href={item.href} variants={reduced ? undefined : itemVariants}>
                 {item.name}
-              </motion.a>
+              </m.a>
             ))}
           </div>
         </div>
-        <motion.button
+        <m.button
           type="button"
           className="nav-toggle"
           aria-label={labels.expand}
@@ -138,8 +138,8 @@ export function AnimatedNavFramer({ items, labels }: {
           }}
         >
           <Menu size={21} aria-hidden="true" />
-        </motion.button>
-      </motion.nav>
+        </m.button>
+      </m.nav>
     </header>
   );
 }

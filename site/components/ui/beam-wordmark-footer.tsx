@@ -208,6 +208,20 @@ const measureBaseline = (family: string, weight: number, text: string): number =
   }
 }
 
+const measureWordmarkAt100px = (element: HTMLElement, word: string, weight: number): number => {
+  const context = document.createElement("canvas").getContext("2d")
+  if (!context) return 0
+  const style = getComputedStyle(element)
+  context.font = `${weight} 100px ${style.fontFamily}`
+  const fontSize = parseFloat(style.fontSize) || 16
+  const letterSpacing = style.letterSpacing === "normal"
+    ? 0
+    : (parseFloat(style.letterSpacing) * 100) / fontSize
+  const glyphs = Array.from(word)
+  const glyphWidth = glyphs.reduce((width, glyph) => width + context.measureText(glyph).width, 0)
+  return glyphWidth + letterSpacing * Math.max(0, glyphs.length - 1)
+}
+
 const isIconName = (v: unknown): v is SocialIcon => typeof v === "string" && v in ICONS
 
 // One scoped stylesheet. Every rule sits under .bwf; element resets go through
@@ -278,8 +292,6 @@ const CSS =
   "linear-gradient(180deg,var(--bwf-wt) var(--bwf-top),var(--bwf-wf) var(--bwf-bot));" +
   "transition:transform .5s cubic-bezier(.2,.9,.25,1.2),filter .4s;transform-origin:50% 100%}" +
   ".bwf-l:hover{transform:translateY(-.045em);filter:brightness(1.35) saturate(1.1)}" +
-  ".bwf-l.is-hop{animation:bwf-hop .75s cubic-bezier(.2,.8,.2,1)}" +
-  "@keyframes bwf-hop{0%{transform:translateY(0) scale(1,1)}18%{transform:translateY(.02em) scale(1.06,.9)}45%{transform:translateY(-.14em) scale(.97,1.05)}70%{transform:translateY(.01em) scale(1.02,.97)}100%{transform:translateY(-.045em) scale(1,1)}}" +
   // The foot sinks into the dark, the way the reference does.
   ".bwf-foot{position:absolute;left:0;right:0;bottom:0;height:34%;z-index:2;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(var(--bwf-bg-rgb),.55) 55%,var(--bwf-bg))}" +
   "@container (max-width: 760px){.bwf-inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:40px}.bwf-col:nth-child(1){grid-column:1 / -1;max-width:none}}" +
@@ -325,6 +337,7 @@ export default function BeamWordmarkFooter({
   const [size, setSize] = React.useState(0)
   const [base, setBase] = React.useState(0.8)
   const [seen, setSeen] = React.useState(false)
+  const hopAnimations = React.useRef(new WeakMap<HTMLSpanElement, Animation>())
 
   // Pointer state lives in a ref and reaches the page as CSS variables, so the
   // beam never re-renders React.
@@ -332,31 +345,30 @@ export default function BeamWordmarkFooter({
 
   // Fit the wordmark to the column width, then tell every letter where it sits
   // inside the section so its slice of the beam lines up with the backdrop.
-  React.useLayoutEffect(() => {
+  React.useEffect(() => {
     const root = rootRef.current
     const box = wordRef.current
     const inner = innerRef.current
     if (!root || !box || !inner) return
     let frame = 0
+    let placeFrame = 0
     const fit = () => {
       const wb = inner.parentElement ?? box
       const pad = parseFloat(getComputedStyle(wb).paddingLeft) || 0
       const target = wb.clientWidth - pad * 2
-      inner.style.fontSize = "100px"
-      const measured = inner.offsetWidth
-      setBase(measureBaseline(getComputedStyle(inner).fontFamily, wordWeight, word))
+      const fontFamily = getComputedStyle(inner).fontFamily
+      const measured = measureWordmarkAt100px(inner, word, wordWeight)
+      setBase(measureBaseline(fontFamily, wordWeight, word))
       const next = fitSize(measured, target, target * 0.42)
       inner.style.fontSize = next + "px"
       setSize(next)
-      place()
+      cancelAnimationFrame(placeFrame)
+      placeFrame = requestAnimationFrame(place)
     }
     const place = () => {
       const r = root.getBoundingClientRect()
-      root.style.setProperty("--bwf-rw", r.width + "px")
-      root.style.setProperty("--bwf-rh", r.height + "px")
       const spans = inner.querySelectorAll<HTMLElement>(".bwf-l")
-      let top = 0
-      spans.forEach((s, i) => {
+      const positions = Array.from(spans, (s) => {
         // offsetLeft/Top chains ignore the reveal translate, so the beam is
         // already aligned while the letters are still rising.
         let x = 0
@@ -367,12 +379,17 @@ export default function BeamWordmarkFooter({
           y += el.offsetTop
           el = el.offsetParent as HTMLElement | null
         }
-        s.style.setProperty("--bwf-x", x + "px")
-        s.style.setProperty("--bwf-y", y + "px")
-        if (i === 0) top = y
+        return { element: s, x, y }
       })
+      const top = positions[0]?.y ?? 0
       root.style.setProperty("--bwf-top", top + "px")
       root.style.setProperty("--bwf-bot", top + (parseFloat(inner.style.fontSize) || 0) * 0.92 + "px")
+      root.style.setProperty("--bwf-rw", r.width + "px")
+      root.style.setProperty("--bwf-rh", r.height + "px")
+      positions.forEach(({ element, x, y }) => {
+        element.style.setProperty("--bwf-x", x + "px")
+        element.style.setProperty("--bwf-y", y + "px")
+      })
     }
     const schedule = () => {
       cancelAnimationFrame(frame)
@@ -386,6 +403,7 @@ export default function BeamWordmarkFooter({
     return () => {
       alive = false
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(placeFrame)
       ro.disconnect()
     }
   }, [word, fontSans, wordWeight])
@@ -477,9 +495,18 @@ export default function BeamWordmarkFooter({
   const hop = (e: React.MouseEvent<HTMLSpanElement>) => {
     if (reduced) return
     const el = e.currentTarget
-    el.classList.remove("is-hop")
-    void el.offsetWidth
-    el.classList.add("is-hop")
+    hopAnimations.current.get(el)?.cancel()
+    const animation = el.animate([
+      { transform: "translateY(0) scale(1,1)" },
+      { offset: 0.18, transform: "translateY(.02em) scale(1.06,.9)" },
+      { offset: 0.45, transform: "translateY(-.14em) scale(.97,1.05)" },
+      { offset: 0.7, transform: "translateY(.01em) scale(1.02,.97)" },
+      { transform: "translateY(-.045em) scale(1,1)" },
+    ], { duration: 750, easing: "cubic-bezier(.2,.8,.2,1)" })
+    hopAnimations.current.set(el, animation)
+    void animation.finished.then(() => {
+      if (hopAnimations.current.get(el) === animation) hopAnimations.current.delete(el)
+    }).catch(() => {})
   }
 
   const follow = (e: React.MouseEvent<HTMLAnchorElement>, label: string, href?: string) => {
@@ -614,7 +641,7 @@ export default function BeamWordmarkFooter({
         <div ref={innerRef} className="bwf-word-in" aria-hidden="true">
           {letters.map((ch, i) => (
             <span key={i} className="bwf-lw" style={{ "--bwf-d": 260 + i * 75 + "ms" } as React.CSSProperties}>
-              <span className="bwf-l" onClick={hop} onAnimationEnd={(e) => e.currentTarget.classList.remove("is-hop")}>
+              <span className="bwf-l" onClick={hop}>
                 {ch === " " ? " " : ch}
               </span>
             </span>

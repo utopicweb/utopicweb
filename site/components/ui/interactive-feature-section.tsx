@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type PointerEvent } from "react";
-import { motion, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { m, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { palette } from "@/lib/brand";
 
 import type { Dictionary } from "@/lib/i18n";
@@ -33,7 +33,7 @@ export function FeaturesSection({ copy }: { copy: Dictionary["features"] }) {
           onPointerMove={handlePointerMove}
           onPointerLeave={() => { mouseXSpring.set(0.5); mouseYSpring.set(0.5); }}
         >
-          <motion.div
+          <m.div
             className="features-glow"
             aria-hidden="true"
             style={{
@@ -44,7 +44,7 @@ export function FeaturesSection({ copy }: { copy: Dictionary["features"] }) {
           />
           <div className="features-grid" id="diferencial-ativo" aria-live="polite" aria-atomic="true">
             <div className="features-line" aria-hidden="true" />
-            <motion.div
+            <m.div
               key={active.label}
               className="features-detail"
               initial={reduced ? false : { opacity: 0 }}
@@ -53,7 +53,7 @@ export function FeaturesSection({ copy }: { copy: Dictionary["features"] }) {
             >
               <h3 data-text-reveal="title">{active.title}</h3>
               <p data-text-reveal="copy" data-text-delay="60">{active.description}</p>
-            </motion.div>
+            </m.div>
           </div>
           <div className="features-controls" role="group" aria-label={copy.select}>
             {features.map((feature, index) => (

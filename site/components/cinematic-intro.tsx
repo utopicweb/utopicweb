@@ -266,7 +266,10 @@ function IntroSequence({ copy, onDone }: { copy: IntroCopy; onDone: () => void }
         <div ref={carousel} className={styles.carousel}>
           {[...covers, ...covers].map((project, index) => (
             <div className={styles.card} key={`${project}-${index}`}>
-              <Image src={`/intro/${project}.webp`} alt="" fill unoptimized loading="eager" data-intro-stage-image />
+              <picture>
+                <source media="(max-width: 899px)" srcSet={`/intro/${project}-mobile.webp`} />
+                <Image src={`/intro/${project}.webp`} alt="" fill unoptimized loading="eager" data-intro-stage-image />
+              </picture>
             </div>
           ))}
         </div>

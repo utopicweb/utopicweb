@@ -42,7 +42,7 @@ O resultado anterior foi fornecido pelo usuário. As medições novas foram feit
 | CLS | 0 | 0,006 em ambas |
 | Speed Index | 7,5 s | 2,1–3,0 s |
 | Payload transferido | 9.837 KiB | 1.456 KiB (1.491.061 B) |
-| Pontuação Lighthouse | não fornecida | 0,86–0,87 |
+| Pontuação Lighthouse | 79 pontos (informada pelo usuário) | 0,86–0,87 na rodada anterior |
 | Economia estimada em imagens | 3.094 KiB | 173–219 KiB restantes |
 
 O LCP medido agora é a imagem da Hero. A descoberta e a prioridade alta passaram na auditoria. O LCP melhorou bastante, mas ainda oscilou acima da meta de 2,5 s. O CLS continua baixo. A redução de payload e as melhorias de FCP e Speed Index foram medidas no Lighthouse.
@@ -64,3 +64,54 @@ Vídeos não foram recomprimidos: os três vídeos de projetos somam aproximadam
 - `components/home.tsx`, `components/animated-smoke.tsx`, `components/benefits.tsx`, `components/portfolio.tsx`, `components/process.tsx`, `components/contact-background.tsx`.
 - `app/globals.css` (dimensionamento do wrapper `<picture>` do notebook).
 - Imagens WebP listadas acima; os PNG substituídos foram removidos de `public/` e preservados no backup local.
+
+
+## Auditoria complementar e segunda rodada de otimização
+
+Data: 7 de dezembro de 2026. Esta rodada partiu do build e das imagens já otimizadas descritos acima. Antes da edição, o código envolvido foi preservado em `/home/erick/.codex/backups/utopic-performance-round2-2026-12-07/`; `cinematic-intro.before.tsx` guarda a versão anterior ao uso de fontes responsivas no carrossel. Os arquivos originais das otimizações de imagem permanecem no backup da primeira rodada.
+
+### Causas investigadas e alterações
+
+- **LCP:** o elemento foi identificado pelo Lighthouse como `img.hero-image`, que cobre a Hero. O `next/image` já o entrega com `preload`, `fetchPriority="high"`, `sizes` e carregamento eager. As três verificações de descoberta, prioridade e carregamento passaram. Não alterei as dimensões percebidas nem a fotografia.
+- **JavaScript não utilizado:** as animações de Benefícios, Processo, navegação e seção interativa usavam o componente `motion` completo. Passei essas instâncias para `m` dentro de `LazyMotion` com `domAnimation`. O Lighthouse estimou 55.995 bytes de JavaScript não utilizado nesta rodada, abaixo dos 85 KiB do diagnóstico informado. As animações continuam ativas.
+- **Reflow explícito no rodapé:** removi a leitura síncrona de `offsetWidth` após alterar o estilo e a reinicialização de animação via classe. A medição de texto agora usa canvas e a animação usa Web Animations API. Isso elimina esse padrão específico no wordmark, sem interromper a animação. O insight ainda encontra reflows em chunks minificados, portanto não considero o problema geral resolvido.
+- **Capas do carrossel cinematográfico:** criei WebPs de 500 px para as três capas e usei `<picture>` para entregá-las apenas até 899 px. Os arquivos mobile pesam 30.238 B (FCSK), 28.038 B (Silva) e 24.706 B (SP Talentos), 38,1% menos que o conjunto desktop de 134.004 B. Desktop continua usando os arquivos originais. O Lighthouse e o Chrome mobile confirmaram as variantes; desktop confirmou as originais. A sequência da introdução não mudou.
+- **Fonte e cadeia de rede:** a árvore mostrou a sequência documento → CSS → arquivo da fonte Manrope, com cadeia crítica de 675 ms. Troquei a importação de todos os subsets do Fontsource pelo mesmo arquivo WOFF2 latino local via `next/font/local`, com preload. O texto continua usando o arquivo Manrope Variable existente. Após a alteração, a cadeia mais longa caiu para 77 ms e o navegador solicita a fonte em paralelo ao CSS.
+- **Recursos que bloqueiam a renderização:** o Lighthouse ainda atribui a oportunidade restante às duas folhas CSS do Next. No teste final, a economia continuou estimada em 190 ms. Mantive o CSS necessário para desenhar a página; não removi estilos nem alterei o primeiro quadro visual.
+
+### Lighthouse do build final
+
+Executado duas vezes no mesmo build de produção local com Lighthouse 13.6.0, Chrome 158, viewport mobile simulada de 412 × 823, DPR 1,75 e throttling simulado equivalente a 4G lento. O número do usuário (79 pontos) veio de outra sessão e versão de Chrome; portanto, esta não é uma comparação de laboratório perfeitamente controlada.
+
+| Métrica | Diagnóstico informado | Build final, duas execuções |
+|---|---:|---:|
+| Pontuação | 79 | 0,92 e 0,93 (92 e 93 pontos) |
+| FCP | 1,7 s | 1,1 s em ambas |
+| LCP | 8,3 s | 2,9–3,1 s |
+| TBT | 40 ms | 130–160 ms |
+| CLS | 0 | 0 em ambas |
+| Speed Index | 7,5 s | 2,6–2,7 s |
+| Payload | 9.837 KiB | 1.395 KiB (1.428.228 bytes) |
+| Economia de imagens restante | 3.094 KiB | 158 KiB estimados na última execução |
+| JavaScript não utilizado | 85 KiB | 56 KiB estimados |
+| JavaScript legado | 12 KiB | 12 KiB estimados |
+| Render blocking | 150 ms informado | 190 ms estimados na última execução |
+
+O payload medido é aproximadamente 85,5% menor que os 9.837 KiB informados originalmente. Nas duas execuções finais o score ficou entre 92 e 93, cumprindo a faixa de pontuação pretendida nesta máquina. FCP e Speed Index também melhoraram nas medições locais. O LCP permaneceu em 2,9–3,1 s, acima da meta de 2,5 s; a otimização de descoberta passou, então a próxima investigação deve focar o atraso até a pintura da Hero e o efeito da introdução cinematográfica. O TBT caiu para 130–160 ms, mas ainda é maior que os 40 ms do diagnóstico original. Uma rodada intermediária, antes do preload de fonte, mediu TBT de 290–330 ms. Como dispositivo, Chrome e execução de laboratório podem variar, compare os números com cautela.
+
+### Pendências observadas
+
+- No teste final, Lighthouse encontrou 5 tarefas longas; a maior durou 258 ms no chunk compartilhado `794`. Tarefas longas ainda requerem perfil com source maps/trace de interação para atribuir a causa antes de alterar outras animações. Na rodada intermediária, antes do preload da fonte, Lighthouse chegou a sinalizar 10 tarefas e uma tarefa de 302 ms no documento.
+- O insight de reflow forçado permaneceu: na última execução, a estimativa total foi de cerca de 29 ms, principalmente no chunk minificado `794`; execuções intermediárias variaram até 143 ms. O wordmark não tem mais a leitura explícita de `offsetWidth`, mas não há evidência para afirmar que todos os reflows foram eliminados.
+- Permanecem 12 KiB estimados de JavaScript legado, atribuídos pelo Lighthouse a sintaxes/polifills no chunk compartilhado. Não desativei compatibilidade de navegador sem uma política de suporte definida.
+- A oportunidade de imagem de 158 KiB inclui o smartphone da introdução, o notebook mobile e as próprias capas responsivas. Como a introdução dá zoom sobre a tela e os assets mantêm transparência/detalhe, não comprimi mais esses arquivos nesta rodada para evitar perda visual.
+- Os estilos CSS necessários ainda aparecem como render-blocking. A cadeia de fonte foi quebrada; a árvore ainda mostra dependência documento → CSS, sem candidato de preconnect e sem requisição HTTP malsucedida. Otimizar CSS crítico ou mudar sua entrega exige uma rodada específica para medir risco de flash/layout e validar o primeiro quadro da introdução.
+
+### Validação desta rodada
+
+- `npm run build`: passou em produção com Next.js 16.4.6 e Webpack, também após a troca para `next/font/local`.
+- `npm run typecheck`: passou após a alteração da fonte.
+- Chrome mobile confirmou o link preload WOFF2 e `document.fonts.check()` verdadeiro para a fonte aplicada.
+- Lighthouse mobile 13.6.0: duas execuções válidas no build final; score 92 e 93; descoberta/prioridade eager do LCP passou nas duas. A árvore crítica caiu de 675 ms para 77 ms após pré-carregar a mesma fonte.
+- Chrome headless: páginas retornaram HTTP 200 em 390 px mobile e 1440 px desktop; nenhuma exceção, erro de console ou requisição falha; nenhuma rolagem horizontal. Hero, capas e imagens de dispositivo carregaram. As capas mobile e desktop selecionaram a variante esperada.
+- O INP de campo não pode ser deduzido de Lighthouse de laboratório; requer dados reais de usuários (CrUX/RUM).

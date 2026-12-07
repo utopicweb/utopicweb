@@ -19,6 +19,7 @@ import BeamWordmarkFooter, { type FooterSocial } from "@/components/ui/beam-word
 import Faq from "@/components/ui/faq";
 import { FeaturesSection } from "@/components/ui/interactive-feature-section";
 import { MobileNavigation } from "@/components/ui/mobile-navigation";
+import { MotionProvider } from "@/components/ui/motion-provider";
 import Pricing6 from "@/components/ui/pricing-6";
 import { navAnchors, palette, serviceIds } from "@/lib/brand";
 import { dictionaries } from "@/lib/i18n";
@@ -54,6 +55,7 @@ export function Home({ language }: { language: Language }) {
   if (linkedin) socials.push({ label: "LinkedIn", icon: "linkedin", href: linkedin });
 
   return (
+    <MotionProvider>
     <>
       <CinematicIntro copy={copy.intro} />
       <LanguagePreference language={language} />
@@ -171,5 +173,6 @@ export function Home({ language }: { language: Language }) {
         ]}
       />
     </>
+    </MotionProvider>
   );
 }

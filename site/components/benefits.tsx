@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Clock, Globe, Laptop, MousePointer2, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
@@ -49,7 +49,7 @@ export function Benefits({ copy }: { copy: Dictionary["benefits"] }) {
 
         <div className="benefits-stage">
           <div className="benefits-notebook-frame">
-            <motion.figure
+            <m.figure
               className="benefits-notebook"
               style={{ y: reducedMotion ? 0 : notebookY, opacity: reducedMotion ? 1 : notebookOpacity }}
             >
@@ -64,10 +64,10 @@ export function Benefits({ copy }: { copy: Dictionary["benefits"] }) {
                   loading="lazy"
                 />
               </picture>
-            </motion.figure>
+            </m.figure>
           </div>
 
-          <motion.ul className="benefits-list" style={{ opacity: reducedMotion ? 1 : benefitsOpacity }}>
+          <m.ul className="benefits-list" style={{ opacity: reducedMotion ? 1 : benefitsOpacity }}>
             {benefits.map(({ name, icon: Icon, description }) => (
               <li className="benefits-card" key={name}>
                 <Icon size={30} strokeWidth={1.6} aria-hidden="true" />
@@ -75,7 +75,7 @@ export function Benefits({ copy }: { copy: Dictionary["benefits"] }) {
                 <p data-text-reveal="copy" data-text-delay="60">{description}</p>
               </li>
             ))}
-          </motion.ul>
+          </m.ul>
         </div>
       </div>
     </section>

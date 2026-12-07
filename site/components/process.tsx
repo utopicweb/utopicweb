@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -32,7 +32,7 @@ export function Process({ copy }: { copy: Dictionary["process"] }) {
           <h2 id="process-title" className="section-title" data-text-reveal="title">{copy.title}<br /> <em>{copy.emphasis}</em></h2>
           <div id="process-panel" aria-live="polite" aria-atomic="true">
             <AnimatePresence initial={false}>
-              <motion.div
+              <m.div
                 key={step.name}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -51,7 +51,7 @@ export function Process({ copy }: { copy: Dictionary["process"] }) {
                   <h3 data-text-reveal="copy">{step.name}. {step.detailTitle}</h3>
                   <p data-text-reveal="copy" data-text-delay="60">{step.detail}</p>
                 </div>
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </div>
         </div>
@@ -74,7 +74,7 @@ export function Process({ copy }: { copy: Dictionary["process"] }) {
                   <span className="process-step-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                   <span>
                     <span className="process-step-title" data-text-reveal="copy">{name}</span>
-                    <motion.span
+                    <m.span
                       id={descriptionId}
                       className="process-step-description"
                       initial={false}
@@ -82,7 +82,7 @@ export function Process({ copy }: { copy: Dictionary["process"] }) {
                       transition={transition}
                     >
                       {description}
-                    </motion.span>
+                    </m.span>
                   </span>
                 </button>
               </li>
