@@ -646,9 +646,6 @@ html[data-utopic-intro] .hero-profile-progress span { animation-play-state: paus
   gap: var(--project-gap);
   margin-top: clamp(2rem, 5vw, 4rem);
 }
-@media (min-width: 1024px) {
-  .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 @media (min-width: 640px) and (max-width: 1023px) {
   .project-grid { grid-auto-rows: 1fr; }
   .project-card:last-child:nth-child(odd) {
