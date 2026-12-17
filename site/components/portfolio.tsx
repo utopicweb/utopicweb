@@ -7,17 +7,28 @@ import { ArrowUpRight, X } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n";
 import { formatText } from "@/lib/language";
 
-const projectAssets = [
+type ProjectAsset = {
+  id: "way-suplementos" | "sp-talentos" | "silva-manutencao" | "fcsk";
+  width: number;
+  height: number;
+  dateTime?: string;
+  tool: "editor" | "wordpress";
+  cover?: string;
+  video?: string;
+  href?: string;
+};
+const projectAssets: ProjectAsset[] = [
+  { id: "way-suplementos", width: 1600, height: 908, dateTime: "2026-12", tool: "editor", cover: "/projetos/way-suplementos.svg", video: "/api/way-video", href: "https://way-suplementos-utopicweb.vercel.app" },
   { id: "sp-talentos", width: 1920, height: 959, dateTime: "2026-10", tool: "editor" },
   { id: "silva-manutencao", width: 1917, height: 891, dateTime: "2026-06", tool: "wordpress" },
-  { id: "fcsk", width: 1920, height: 959, dateTime: undefined, tool: "wordpress" },
-] as const;
+  { id: "fcsk", width: 1920, height: 959, tool: "wordpress" },
+];
 const tools = {
   editor: { name: "Visual Studio Code", icon: "/projetos/ferramentas/visual-studio-code.webp" },
   wordpress: { name: "WordPress", icon: "/projetos/ferramentas/wordpress.webp" },
 };
 
-const cover = (id: string) => `/projetos/${id}.webp`;
+const cover = (project: ProjectAsset) => project.cover ?? `/projetos/${project.id}.webp`;
 
 export function Portfolio({ copy }: { copy: Dictionary["portfolio"] }) {
   const projects = projectAssets.map((asset) => ({ ...asset, ...copy.projects[asset.id] }));
@@ -47,7 +58,7 @@ export function Portfolio({ copy }: { copy: Dictionary["portfolio"] }) {
                 >
                   <span className="project-image">
                     <Image
-                      src={cover(project.id)}
+                      src={cover(project)}
                       width={project.width}
                       height={project.height}
                       alt=""
@@ -101,10 +112,15 @@ export function Portfolio({ copy }: { copy: Dictionary["portfolio"] }) {
               loop
               playsInline
               preload="none"
-              poster={cover(selected.id)}
+              poster={cover(selected)}
               aria-label={formatText(copy.video, { project: selected.name })}
-              src={`/projetos/${selected.id}.webm`}
+              src={selected.video ?? `/projetos/${selected.id}.webm`}
             />
+          )}
+          {selected?.href && (
+            <p style={{ padding: "0 1rem 1rem" }}>
+              <a href={selected.href} target="_blank" rel="noreferrer">{copy.visit} <ArrowUpRight size={16} aria-hidden="true" style={{ verticalAlign: "-2px" }} /></a>
+            </p>
           )}
         </div>
       </dialog>

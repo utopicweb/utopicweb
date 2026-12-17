@@ -69,7 +69,14 @@ export const ptBR = {
     open: "Assistir à apresentação do site {project}",
     close: "Fechar apresentação",
     video: "Apresentação do site {project}",
+    visit: "Ver o site conceito",
     projects: {
+      "way-suplementos": {
+        name: "Way Suplementos — conceito",
+        category: "E-commerce de suplementos",
+        month: "Dezembro de 2026",
+        description: "Projeto conceito de portfólio, sem vínculo oficial: redesign premium de e-commerce com catálogo, página de produto, sacola e animações, feito em dois dias.",
+      },
       "sp-talentos": {
         name: "SP Talentos",
         category: "Consultoria de Recursos Humanos",
