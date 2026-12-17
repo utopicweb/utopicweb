@@ -71,13 +71,13 @@ export const enUS: typeof ptBR = {
     open: "Watch the {project} website walkthrough",
     close: "Close walkthrough",
     video: "{project} website walkthrough",
-    visit: "View the concept site",
+    visit: "View the site",
     projects: {
       "way-suplementos": {
-        name: "Way Suplementos — concept",
+        name: "Way Suplementos",
         category: "Supplement e-commerce",
         month: "December 2026",
-        description: "Portfolio concept project with no official affiliation: a premium e-commerce redesign with catalog, product pages, cart and animations, built in two days.",
+        description: "Premium supplement e-commerce with catalog, product pages, cart and animations, integrated with WooCommerce for products and orders. Portfolio project with no official affiliation with the brand.",
       },
       "sp-talentos": {
         name: "SP Talentos",

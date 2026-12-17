@@ -24,7 +24,7 @@ const projectAssets: ProjectAsset[] = [
   { id: "fcsk", width: 1920, height: 959, tool: "wordpress" },
 ];
 const tools = {
-  editor: { name: "Visual Studio Code", icon: "/projetos/ferramentas/visual-studio-code.webp" },
+  editor: { name: "VS Code", icon: "/projetos/ferramentas/visual-studio-code.webp" },
   wordpress: { name: "WordPress", icon: "/projetos/ferramentas/wordpress.webp" },
 };
 
