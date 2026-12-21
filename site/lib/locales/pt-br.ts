@@ -69,14 +69,7 @@ export const ptBR = {
     open: "Assistir à apresentação do site {project}",
     close: "Fechar apresentação",
     video: "Apresentação do site {project}",
-    visit: "Ver o site",
     projects: {
-      "way-suplementos": {
-        name: "Suplementos",
-        category: "E-commerce de suplementos",
-        month: "Dezembro de 2026",
-        description: "E-commerce premium de suplementos com catálogo, página de produto, sacola e animações, com integração ao WooCommerce para produtos e pedidos. Projeto de portfólio, sem vínculo oficial com a marca.",
-      },
       "sp-talentos": {
         name: "Consultoria de RH",
         category: "Consultoria de Recursos Humanos",
@@ -94,11 +87,17 @@ export const ptBR = {
         category: "Federação esportiva",
         description: "Site da Federação Carioca de Karatê, com informações institucionais e opções de afiliação para atletas e academias.",
       },
+      suplementos: {
+        name: "Suplementos",
+        category: "Loja de suplementos",
+        month: "Dezembro de 2026",
+        description: "Loja online de suplementos com vitrine de produtos, foco em conversão e experiência de compra rápida pelo celular.",
+      },
       "assistencia-tecnica": {
         name: "Assistência técnica",
         category: "Acessórios e assistência técnica",
         month: "Dezembro de 2026",
-        description: "Site de acessórios e assistência técnica para celulares, com monte seu kit, ofertas e solicitação de orçamento. Projeto de portfólio, sem vínculo oficial com a marca.",
+        description: "Site de acessórios e assistência técnica para celulares, com monte seu kit, ofertas e solicitação de orçamento.",
       },
     },
   },

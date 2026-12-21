@@ -71,14 +71,7 @@ export const enUS: typeof ptBR = {
     open: "Watch the {project} website walkthrough",
     close: "Close walkthrough",
     video: "{project} website walkthrough",
-    visit: "View the site",
     projects: {
-      "way-suplementos": {
-        name: "Supplements",
-        category: "Supplement e-commerce",
-        month: "December 2026",
-        description: "Premium supplement e-commerce with catalog, product pages, cart and animations, integrated with WooCommerce for products and orders. Portfolio project with no official affiliation with the brand.",
-      },
       "sp-talentos": {
         name: "HR Consulting",
         category: "Human Resources Consulting",
@@ -96,11 +89,17 @@ export const enUS: typeof ptBR = {
         category: "Sports federation",
         description: "The Rio de Janeiro karate federation’s website, with information about the organization and membership options for athletes and schools.",
       },
+      suplementos: {
+        name: "Supplements",
+        category: "Supplement store",
+        month: "December 2026",
+        description: "An online supplement store with a product showcase focused on conversion and a fast mobile shopping experience.",
+      },
       "assistencia-tecnica": {
         name: "Technical Support",
         category: "Accessories & phone repair",
         month: "December 2026",
-        description: "A phone accessories and repair website with a build-your-kit section, offers, and quote requests. Portfolio project, with no official brand affiliation.",
+        description: "A phone accessories and repair website with a build-your-kit section, offers, and quote requests.",
       },
     },
   },
