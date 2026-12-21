@@ -7,29 +7,18 @@ import { ArrowUpRight, X } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n";
 import { formatText } from "@/lib/language";
 
-type ProjectAsset = {
-  id: "way-suplementos" | "sp-talentos" | "silva-manutencao" | "fcsk" | "assistencia-tecnica";
-  width: number;
-  height: number;
-  dateTime?: string;
-  tool: "editor" | "wordpress";
-  cover?: string;
-  video?: string;
-  href?: string;
-};
-const projectAssets: ProjectAsset[] = [
-  { id: "way-suplementos", width: 1600, height: 908, dateTime: "2026-12", tool: "editor", cover: "/projetos/way-suplementos.svg", video: "/api/way-video", href: "https://way-suplementos-utopicweb.vercel.app" },
+const projectAssets = [
   { id: "sp-talentos", width: 1920, height: 959, dateTime: "2026-10", tool: "editor" },
   { id: "silva-manutencao", width: 1917, height: 891, dateTime: "2026-06", tool: "wordpress" },
-  { id: "fcsk", width: 1920, height: 959, tool: "wordpress" },
-  { id: "assistencia-tecnica", width: 1280, height: 720, dateTime: "2026-12", tool: "editor", href: "https://carioca-infocel.vercel.app" },
-];
+  { id: "suplementos", width: 1280, height: 720, dateTime: "2026-12", tool: "editor" },
+  { id: "assistencia-tecnica", width: 1280, height: 720, dateTime: "2026-12", tool: "editor" },
+] as const;
 const tools = {
-  editor: { name: "VS Code", icon: "/projetos/ferramentas/visual-studio-code.webp" },
+  editor: { name: "Visual Studio Code", icon: "/projetos/ferramentas/visual-studio-code.webp" },
   wordpress: { name: "WordPress", icon: "/projetos/ferramentas/wordpress.webp" },
 };
 
-const cover = (project: ProjectAsset) => project.cover ?? `/projetos/${project.id}.webp`;
+const cover = (id: string) => `/projetos/${id}.webp`;
 
 export function Portfolio({ copy }: { copy: Dictionary["portfolio"] }) {
   const projects = projectAssets.map((asset) => ({ ...asset, ...copy.projects[asset.id] }));
@@ -59,7 +48,7 @@ export function Portfolio({ copy }: { copy: Dictionary["portfolio"] }) {
                 >
                   <span className="project-image">
                     <Image
-                      src={cover(project)}
+                      src={cover(project.id)}
                       width={project.width}
                       height={project.height}
                       alt=""
@@ -113,15 +102,10 @@ export function Portfolio({ copy }: { copy: Dictionary["portfolio"] }) {
               loop
               playsInline
               preload="none"
-              poster={cover(selected)}
+              poster={cover(selected.id)}
               aria-label={formatText(copy.video, { project: selected.name })}
-              src={selected.video ?? `/projetos/${selected.id}.webm`}
+              src={`/projetos/${selected.id}.webm`}
             />
-          )}
-          {selected?.href && (
-            <p style={{ padding: "0 1rem 1rem" }}>
-              <a href={selected.href} target="_blank" rel="noreferrer">{copy.visit} <ArrowUpRight size={16} aria-hidden="true" style={{ verticalAlign: "-2px" }} /></a>
-            </p>
           )}
         </div>
       </dialog>
