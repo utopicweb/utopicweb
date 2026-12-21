@@ -8,7 +8,7 @@ import type { Dictionary } from "@/lib/i18n";
 import { formatText } from "@/lib/language";
 
 type ProjectAsset = {
-  id: "way-suplementos" | "sp-talentos" | "silva-manutencao" | "fcsk";
+  id: "way-suplementos" | "sp-talentos" | "silva-manutencao" | "fcsk" | "assistencia-tecnica";
   width: number;
   height: number;
   dateTime?: string;
@@ -22,6 +22,7 @@ const projectAssets: ProjectAsset[] = [
   { id: "sp-talentos", width: 1920, height: 959, dateTime: "2026-10", tool: "editor" },
   { id: "silva-manutencao", width: 1917, height: 891, dateTime: "2026-06", tool: "wordpress" },
   { id: "fcsk", width: 1920, height: 959, tool: "wordpress" },
+  { id: "assistencia-tecnica", width: 1280, height: 720, dateTime: "2026-12", tool: "editor", href: "https://carioca-infocel.vercel.app" },
 ];
 const tools = {
   editor: { name: "VS Code", icon: "/projetos/ferramentas/visual-studio-code.webp" },

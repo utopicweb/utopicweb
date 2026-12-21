@@ -72,27 +72,33 @@ export const ptBR = {
     visit: "Ver o site",
     projects: {
       "way-suplementos": {
-        name: "Way Suplementos",
+        name: "Suplementos",
         category: "E-commerce de suplementos",
         month: "Dezembro de 2026",
         description: "E-commerce premium de suplementos com catálogo, página de produto, sacola e animações, com integração ao WooCommerce para produtos e pedidos. Projeto de portfólio, sem vínculo oficial com a marca.",
       },
       "sp-talentos": {
-        name: "SP Talentos",
+        name: "Consultoria de RH",
         category: "Consultoria de Recursos Humanos",
         month: "Outubro de 2026",
         description: "Site institucional desenvolvido para uma consultoria de Recursos Humanos, com foco na apresentação dos serviços, no posicionamento profissional da empresa e na facilitação do contato com potenciais clientes.",
       },
       "silva-manutencao": {
-        name: "Silva Manutenção Predial",
+        name: "Alpinismo predial e manutenção",
         category: "Manutenção Predial",
         month: "Junho de 2026",
         description: "Site institucional desenvolvido para uma empresa especializada em manutenção predial, com foco na apresentação dos serviços, no fortalecimento da credibilidade da marca e na geração de oportunidades comerciais.",
       },
       fcsk: {
-        name: "FCSK",
+        name: "Federação",
         category: "Federação esportiva",
         description: "Site da Federação Carioca de Karatê, com informações institucionais e opções de afiliação para atletas e academias.",
+      },
+      "assistencia-tecnica": {
+        name: "Assistência técnica",
+        category: "Acessórios e assistência técnica",
+        month: "Dezembro de 2026",
+        description: "Site de acessórios e assistência técnica para celulares, com monte seu kit, ofertas e solicitação de orçamento. Projeto de portfólio, sem vínculo oficial com a marca.",
       },
     },
   },

@@ -74,27 +74,33 @@ export const enUS: typeof ptBR = {
     visit: "View the site",
     projects: {
       "way-suplementos": {
-        name: "Way Suplementos",
+        name: "Supplements",
         category: "Supplement e-commerce",
         month: "December 2026",
         description: "Premium supplement e-commerce with catalog, product pages, cart and animations, integrated with WooCommerce for products and orders. Portfolio project with no official affiliation with the brand.",
       },
       "sp-talentos": {
-        name: "SP Talentos",
+        name: "HR Consulting",
         category: "Human Resources Consulting",
         month: "October 2026",
         description: "A company website for an HR consulting firm, designed to showcase its services, strengthen its professional positioning, and make it easy for prospective clients to get in touch.",
       },
       "silva-manutencao": {
-        name: "Silva Manutenção Predial",
+        name: "Rope Access & Building Maintenance",
         category: "Building Maintenance",
         month: "June 2026",
         description: "A company website for a building maintenance specialist, designed to showcase its services, build credibility, and generate new business opportunities.",
       },
       fcsk: {
-        name: "FCSK",
+        name: "Federation",
         category: "Sports federation",
         description: "The Rio de Janeiro karate federation’s website, with information about the organization and membership options for athletes and schools.",
+      },
+      "assistencia-tecnica": {
+        name: "Technical Support",
+        category: "Accessories & phone repair",
+        month: "December 2026",
+        description: "A phone accessories and repair website with a build-your-kit section, offers, and quote requests. Portfolio project, with no official brand affiliation.",
       },
     },
   },
