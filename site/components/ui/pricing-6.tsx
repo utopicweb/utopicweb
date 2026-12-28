@@ -46,9 +46,9 @@ function PlanCard({ plan, quote, quoteFor, delay }: { plan: Plan6; quote: string
 
 export default function Pricing6({ copy, quote }: { copy: PricingCopy; quote: string }) {
   const plans: Plan6[] = [
-    { id: "landing-page", icon: LayoutTemplate, price: "R$ 670", ...copy.plans["landing-page"] },
-    { id: "institucional", icon: Monitor, price: "R$ 870", featured: true, ...copy.plans.institucional },
-    { id: "e-commerce", icon: ShoppingBag, price: "R$ 1.550", priceNote: copy.startingAt, ...copy.plans["e-commerce"] },
+    { id: "landing-page", icon: LayoutTemplate, price: "R$ 450", ...copy.plans["landing-page"] },
+    { id: "institucional", icon: Monitor, price: "R$ 500", featured: true, ...copy.plans.institucional },
+    { id: "e-commerce", icon: ShoppingBag, price: "R$ 999", priceNote: copy.startingAt, ...copy.plans["e-commerce"] },
   ];
 
 
